@@ -48,7 +48,7 @@ class ArchitectureRulesTest {
     static final ArchRule httpUsesTheInboundPortAndItsResultTypes = classes().that().resideInAPackage(HTTP)
             .should().onlyDependOnClassesThat(
                     resideInAnyPackage("java.lang..", "java.util..", "org.springframework.http..", "org.springframework.web..",
-                            "com.fasterxml.jackson..", HTTP, INBOUND_PORT)
+                            "com.fasterxml.jackson..", "org.slf4j..", HTTP, INBOUND_PORT)
                             .or(type(Reservation.class))
                             .or(type(ReservationConfirmation.class))
                             .or(type(ReservationRejected.class))

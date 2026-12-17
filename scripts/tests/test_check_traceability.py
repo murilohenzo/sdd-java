@@ -203,5 +203,116 @@ class TraceabilityTest(unittest.TestCase):
         self.assertIn("RF-03 sem critério de aceite", output.getvalue())
 
 
+LIGHT = """# Spec
+- Estado: pronto
+- Caminho leve: só o adaptador HTTP muda.
+
+## Critérios de aceitação
+
+- **CA-01** — Dada uma rejeição, quando a API responde, então registra o código.
+- **CA-02** — Dada uma rejeição, a chave não aparece no log.
+
+## Verificações
+
+| ID | CA | Cenário | Implementação incorreta reprovada |
+| --- | --- | --- | --- |
+| TC-01 | CA-01 | Provocar cada rejeição. | Registrar só uma |
+| MAN-01 | CA-02 | Procurar a chave. | Registrar a requisição |
+
+## Entregas
+
+- [x] 1.0 — Log: TC-01
+- [ ] 2.0 — Conferência: MAN-01
+
+## Resultado
+
+- TC-01 — PASSOU · `LogTest#logs`
+"""
+
+
+class LightPathTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.feature = self.root / "tasks" / "prd-log"
+        self.feature.mkdir(parents=True)
+        self.tests = self.root / "src" / "test"
+        self.tests.mkdir(parents=True)
+        self.spec(LIGHT)
+        self.cite("log/TC-01")
+
+    def spec(self, text):
+        (self.feature / "spec.md").write_text(text, encoding="utf-8")
+
+    def cite(self, reference):
+        (self.tests / "LogTest.java").write_text(f'@Tag("{reference}") class A {{}}', encoding="utf-8")
+
+    def report(self):
+        return checker.check_feature(self.feature, self.root)
+
+    def assertOnlyError(self, fragment):
+        errors = self.report().errors
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn(fragment, errors[0])
+
+    def test_complete_light_chain_passes(self):
+        report = self.report()
+        self.assertEqual([], report.errors)
+        self.assertEqual([], report.warnings)
+
+    def test_reason_is_required(self):
+        self.spec(LIGHT.replace("- Caminho leve: só o adaptador HTTP muda.\n", ""))
+        self.assertOnlyError("falta o motivo da escolha")
+        self.spec(LIGHT.replace("só o adaptador HTTP muda.", "[motivo]"))
+        self.assertOnlyError("falta o motivo da escolha")
+
+    def test_light_and_full_paths_do_not_mix(self):
+        (self.feature / "prd.md").write_text(PRD, encoding="utf-8")
+        self.assertOnlyError("caminho leve misturado com prd.md")
+
+    def test_criterion_without_verification(self):
+        self.spec(LIGHT.replace("| MAN-01 | CA-02 |", "| MAN-01 | CA-01 |"))
+        self.assertOnlyError("CA-02 sem verificação na tabela")
+
+    def test_verification_without_delivery(self):
+        self.spec(LIGHT.replace("- [ ] 2.0 — Conferência: MAN-01\n", ""))
+        self.assertOnlyError("MAN-01 sem entrega responsável")
+
+    def test_delivery_must_cite_known_verification(self):
+        self.spec(LIGHT.replace("Log: TC-01", "Log: TC-01, TC-09"))
+        self.assertOnlyError("entrega 1.0 cita TC-09")
+        self.spec(LIGHT.replace("- [ ] 2.0", "- [ ] 3.0 — Preparar ambiente\n- [ ] 2.0"))
+        self.assertOnlyError("entrega 3.0 não cita a verificação")
+
+    def test_checked_delivery_requires_passed_result(self):
+        self.spec(LIGHT.replace("- TC-01 — PASSOU · `LogTest#logs`", ""))
+        self.assertOnlyError("entrega 1.0 marcada sem '- TC-01 — PASSOU'")
+        self.spec(LIGHT.replace("PASSOU", "FALHOU"))
+        self.assertOnlyError("mas TC-01 está FALHOU")
+        self.spec(LIGHT.replace("[ ] 2.0", "[x] 2.0"))
+        self.assertOnlyError("entrega 2.0 marcada sem '- MAN-01 — PASSOU'")
+
+    def test_checked_delivery_requires_test_citing_verification(self):
+        self.cite("log/outro")
+        self.assertOnlyError("TC-01 pertence a tarefa concluida, mas nenhum teste cita o ID")
+
+    def test_light_sibling_makes_bare_citation_ambiguous(self):
+        full = self.root / "tasks" / "prd-reserva"
+        full.mkdir()
+        (full / "prd.md").write_text(PRD, encoding="utf-8")
+        (full / "techspec.md").write_text(TECHSPEC, encoding="utf-8")
+        (full / "tasks.md").write_text(TASKS, encoding="utf-8")
+        self.cite("TU-01")
+        errors = checker.check_feature(full, self.root).errors
+        self.assertTrue(any("TU-01 sem a funcionalidade" in error for error in errors), errors)
+
+    def test_requirement_layer_only_warns(self):
+        self.spec(LIGHT.replace("## Critérios", "- **RF-01** — Registrar.\n\n## Critérios"))
+        report = self.report()
+        self.assertEqual([], report.errors)
+        self.assertTrue(any("RF-01 não é conferido" in warning for warning in report.warnings))
+
+
 if __name__ == "__main__":
     unittest.main()

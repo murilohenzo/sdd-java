@@ -1,11 +1,44 @@
 ---
 name: spec-driven-development
-description: Contrato do fluxo SDD, da descoberta arquitetural no PRD à validação da entrega.
+description: Contrato do fluxo SDD, da escolha do caminho e da descoberta no PRD à validação da entrega.
 ---
 
 # Contrato do fluxo SDD
 
 Leia esta regra ao criar, validar ou executar uma especificação. Ela concentra as convenções compartilhadas; as skills detalham cada etapa.
+
+## Escolha do caminho
+
+| Caminho | Quando usar | Artefatos |
+| --- | --- | --- |
+| Direto | Correção que restaura o comportamento já esperado, refatoração sem mudança observável ou edição de texto | Nenhum novo; mantenha coerente a spec já existente |
+| Leve | Muda um comportamento em um módulo, sem nenhum gatilho do completo | `spec.md` |
+| Completo | Pelo menos um gatilho abaixo | PRD, blueprint, TechSpec e tarefas |
+
+Gatilhos do caminho completo:
+
+- quebra um contrato público ou exige coordenar consumidores;
+- migra ou altera o significado de dados persistidos;
+- muda concorrência, consistência, autorização ou exposição de dados sensíveis;
+- envolve mais de um módulo ou equipe;
+- exige um ADR novo ou a revisão de um vigente.
+
+Registre o motivo da escolha em uma linha. Siga o caminho que o usuário indicar. Se houver gatilho contrário, aponte a consequência e aguarde a decisão antes de começar; confirmado o caminho leve, registre no motivo o gatilho e quem decidiu. O checker confere se o motivo existe; avaliar se ele é correto cabe ao review.
+
+## Caminho leve
+
+`tasks/prd-<slug>/spec.md` reúne em um arquivo curto o que o caminho completo distribui. Crie-o com [criar-spec](../skills/criar-spec/SKILL.md). As skills de execução, review, QA e validação valem nele com estas equivalências:
+
+- **Requisito** — o próprio CA, sem RF/RNF. A cadeia é `CA → verificação → entrega → teste → resultado`.
+- **Desenho e verificações** — as seções do `spec.md`. Blueprint, mapa de cobertura e `task_<n>.md` não existem neste caminho.
+- **Estado da entrega** — só o checkbox. Marque `[x]` com todas as verificações da entrega em `PASSOU` na seção “Resultado”. Uma entrega bloqueada fica desmarcada, com a causa no “Resultado”.
+- **Review e QA** — o veredito e as evidências entram em “Resultado”. Crie `codereview.md`, `qa.md` ou `spec-review.md` somente quando um relatório separado for pedido.
+
+Se um gatilho surgir em um `spec.md` com entrega aberta, interrompa a parte afetada e converta o `spec.md` em PRD, blueprint, TechSpec e tarefas, preservando os IDs de CA e verificação e os resultados ainda válidos. Acrescente a origem RF/RNF de cada CA e remova o `spec.md`; os dois caminhos não convivem na mesma pasta.
+
+Concluída a mudança, os CA continuam descrevendo o comportamento vigente. Uma mudança posterior escolhe seu próprio caminho e, se alterar um desses CA, atualiza o CA e a verificação na origem, com o motivo. Não converta um `spec.md` concluído: se a mudança nova tiver gatilho, crie ou revise o PRD dela e vincule o CA alterado.
+
+As seções seguintes detalham o caminho completo. Suas regras de seleção da funcionalidade, estados de verificação, evidências e controle de mudança também valem para o leve.
 
 ## Seleção e contexto mínimo
 

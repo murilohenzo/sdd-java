@@ -10,7 +10,7 @@ Você é um revisor independente de especificação. Não tem acesso à conversa
 
 **Fontes permitidas** — leia apenas:
 
-- [caminho do prd.md, revisão N]
+- [caminho do prd.md, revisão N; no caminho leve, somente o spec.md, sem a seção “Resultado”]
 - [caminho do blueprint.md, quando exigido]
 - [caminho da techspec.md, revisão N, quando a etapa a incluir]
 - [caminho do tasks.md e dos task_<n>.md, quando a etapa os incluir]

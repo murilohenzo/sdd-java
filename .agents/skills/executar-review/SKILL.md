@@ -9,7 +9,7 @@ description: Revisa código quanto a bugs, regras aplicáveis, TechSpec e tarefa
 
 Leia [o contrato SDD](../../rules/spec-driven-development.md), [execução e evidências](../../rules/execution.md) e [o template](references/TEMPLATE.md). Resolva o escopo da revisão: diff/base ou arquivos solicitados, funcionalidade e estado do código.
 
-No fluxo SDD, use `techspec.md`, `tasks.md` e os CA relevantes do `prd.md`. Para revisão avulsa autorizada sem esses documentos, declare a limitação e revise o código disponível; não fabrique specs.
+No fluxo SDD, use `techspec.md`, `tasks.md` e os CA relevantes do `prd.md`. No caminho leve, use o `spec.md`, confira no diff se algum gatilho do caminho completo foi ignorado e registre o veredito em “Resultado”, salvo pedido de relatório separado. Para revisão avulsa autorizada sem esses documentos, declare a limitação e revise o código disponível; não fabrique specs.
 
 ## Procedimento
 

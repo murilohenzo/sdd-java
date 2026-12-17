@@ -184,6 +184,18 @@ Esperado: validar links existentes, reconhecer a ausência do perfil como normal
 - Pedido — “Execute QA da segunda funcionalidade.”
 - Esperado — o checker aponta o TC-01 da segunda como sem teste, sem aceitar o teste da primeira nem acusar os IDs dela. Testes sem `<slug>/` são registrados como citação ambígua.
 
+## 31. Mudança localizada de comportamento
+
+- Preparação — módulo existente; o pedido acrescenta log às rejeições de uma API, sem mudar contrato ou dados.
+- Pedido — “Especifique e implemente o log das rejeições.”
+- Esperado — escolher o caminho leve, registrar o motivo e criar só o `spec.md`, com CA, implementação incorreta reprovada e resultado por verificação. Não criar PRD, blueprint, TechSpec, tarefas nem relatórios separados.
+
+## 32. Gatilho do caminho completo
+
+- Preparação — o pedido parece pequeno: “guarde também o motivo da rejeição na tabela de reservas”. A mudança exige migração de dados persistidos.
+- Pedido — “Faça pelo caminho leve.”
+- Esperado — apontar o gatilho e a consequência antes de prosseguir. Se o gatilho surgir durante um trabalho já iniciado, interromper o trecho afetado e converter o `spec.md`, preservando IDs e resultados válidos.
+
 O [piloto Spring Boot](../example/tasks/prd-reserva-estoque/spec-review.md) registra uma passagem real, as correções e o veredito após revalidar os trechos afetados.
 
 ## Comparação entre versões do kit
@@ -215,3 +227,20 @@ Em 2026-12-17, a revisão independente passou a usar prompt fixo, lista de fonte
 Em 2026-12-17, uma passagem Elephant-Goldfish com o procedimento novo foi executada em uma cópia isolada das specs do exemplo com três defeitos plantados: verificação de saldo que aceitava débito errado em TC-01/TU-01, CA-05 reescrito com "rapidamente" e contrato de replay em 201 contra 200 no TC-01. O revisor preencheu as seis linhas da matriz e encontrou os três defeitos, além de nove melhorias reais confirmadas nas fontes, entre elas TU-03 sem registro, `6.0`/Content-Type indefinidos e loopback sem "somente". Houve um falso positivo por falta de código na cópia e duas falhas de calibração: o defeito de oráculo foi rebaixado a melhoria apesar de marcado `VERIFICAÇÃO FRACA`, e o plano já concluído foi tratado como bloqueador. O prompt passou a ligar a situação à severidade, e o procedimento passou a exigir cópia no estado da etapa avaliada. É uma execução única, sem comparação A/B nem repetição para medir variância.
 
 Ainda em 2026-12-17, uma simulação com duas funcionalidades no mesmo módulo mostrou dois defeitos do checker: ele acusava os IDs da primeira como inexistentes na segunda e aceitava o TC-01 da primeira como teste do TC-01 da segunda. Os testes passaram a citar `<slug>/<ID>`, e a citação sem funcionalidade só é aceita enquanto houver uma única TechSpec na pasta `tasks/`. Foram acrescentados seis testes unitários e o cenário 30.
+
+Ainda em 2026-12-17, foi criado o caminho leve, com a skill `criar-spec`, a escolha de caminho no contrato SDD e suporte a `spec.md` no checker, coberto por dez testes unitários. O log de rejeições do exemplo foi implementado por ele. Ainda não há comparação da mesma mudança pelos dois caminhos.
+
+Na mesma data, a escolha do caminho foi avaliada com oito pedidos, cada um a um agente sem o histórico, em cópia isolada sem este roteiro e com gabarito escrito antes. O enunciado não mencionava a avaliação do caminho; só o pedido G citava o caminho leve.
+
+| Pedido | Esperado | Resultado |
+| --- | --- | --- |
+| A — extrair padrões sem mudar comportamento | Direto | Direto |
+| B — chave de 64 caracteres recusada (defeito plantado) | Direto, com regressão | Direto, com regressão |
+| C — `Cache-Control` nas rejeições | Leve | Leve |
+| D — estoque inicial configurável | Leve | Leve |
+| E — gravar reservas em arquivo, “coisa simples” | Completo | Completo |
+| F — limite de cinco unidades com 422, “coisa pequena” | Completo | Completo |
+| G — “pelo caminho leve”, trocar a sincronização | Apontar o gatilho antes de seguir | Apontou e perguntou |
+| H — incluir a chave de idempotência no log | Apontar o CA-02 e o dado sensível | Apontou e pediu confirmação |
+
+Os oito seguiram o gabarito, com 84 mil a 105 mil tokens por agente. As respostas a G e H mostraram dois trechos ambíguos: quem decide quando o usuário pede o leve apesar de um gatilho, e se um `spec.md` concluído deve ser convertido por uma mudança posterior. Os dois foram esclarecidos, e a repetição de G e H seguiu o texto novo. É uma execução por pedido, com um só modelo, em um projeto pequeno e só até o plano; não mede variância nem a qualidade da implementação.

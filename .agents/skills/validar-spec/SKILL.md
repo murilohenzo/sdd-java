@@ -11,6 +11,8 @@ Leia [o contrato SDD](../../rules/spec-driven-development.md) e [o template](ref
 
 Para liberar o desenho, confira o PRD e o blueprint quando exigido. Para liberar o planejamento de tarefas, inclua a TechSpec. Para liberar a implementação, inclua também o plano e as tarefas.
 
+No caminho leve, a única etapa é a implementação e a única especificação é o `spec.md`. Confira também se o motivo registrado resiste aos gatilhos do caminho completo. Entregue o resultado na resposta; salve `spec-review.md` somente quando o usuário pedir o relatório ou a revisão independente.
+
 Use [o procedimento Elephant-Goldfish](references/elephant-goldfish.md) quando o usuário solicitar revisão independente ou uma convenção local autorizá-la. É especialmente útil quando uma interpretação errada afetaria contratos, dados, concorrência ou múltiplos módulos. Nesse modo, o revisor recebe [o prompt fixo](references/goldfish-prompt.md) e preenche a matriz por CA; o agente principal compara a reconstrução com a intenção registrada antes da passagem, confirma os achados e decide o veredito.
 
 ## Procedimento
