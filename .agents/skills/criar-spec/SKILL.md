@@ -12,7 +12,7 @@ Leia as seções “Escolha do caminho” e “Caminho leve” do [contrato SDD]
 ## Procedimento
 
 1. Localize no código o comportamento a mudar, seus chamadores, testes, contratos e ADRs. Escolha o caminho pelo que encontrou, não pelo tamanho do pedido.
-2. Percorra os gatilhos do caminho completo. Se algum valer, informe qual e siga com [criar-prd](../criar-prd/SKILL.md). Se o pedido só restaura o comportamento já esperado, corrija direto, sem spec. Respeite o caminho indicado pelo usuário; se houver gatilho contrário, aponte a consequência antes de prosseguir.
+2. Percorra os gatilhos do caminho completo. Se algum valer, informe qual e siga com [criar-prd](../criar-prd/SKILL.md). Se o pedido só restaura o comportamento já esperado, corrija direto, sem spec. Respeite o caminho indicado pelo usuário; se houver gatilho contrário, aponte a consequência e aguarde a decisão.
 3. Escreva os CA com condição, ação e resultado observável, sem RF/RNF. Não repita comportamento que outra spec já garante; cite-a nos limites. Se a mudança altera um CA vigente de outra funcionalidade, atualize-o na origem, preservando o ID e o motivo.
 4. Descreva no desenho só o que o código não mostra: onde mexer, o motivo e a restrição que limita a escolha.
 5. Ligue cada CA a uma verificação e nomeie uma implementação incorreta plausível que ela reprova. Se nenhuma for reprovada, fortaleça o cenário.

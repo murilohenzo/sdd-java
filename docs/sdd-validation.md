@@ -228,4 +228,19 @@ Em 2026-12-17, uma passagem Elephant-Goldfish com o procedimento novo foi execut
 
 Ainda em 2026-12-17, uma simulação com duas funcionalidades no mesmo módulo mostrou dois defeitos do checker: ele acusava os IDs da primeira como inexistentes na segunda e aceitava o TC-01 da primeira como teste do TC-01 da segunda. Os testes passaram a citar `<slug>/<ID>`, e a citação sem funcionalidade só é aceita enquanto houver uma única TechSpec na pasta `tasks/`. Foram acrescentados seis testes unitários e o cenário 30.
 
-Ainda em 2026-12-17, foi criado o caminho leve, com a skill `criar-spec`, a escolha de caminho no contrato SDD e suporte a `spec.md` no checker, coberto por dez testes unitários. O log de rejeições do exemplo foi implementado por ele. Os cenários 31 e 32 são roteiro. Ainda não há comparação da mesma mudança pelos dois caminhos, nem avaliação de agentes novos escolhendo entre eles.
+Ainda em 2026-12-17, foi criado o caminho leve, com a skill `criar-spec`, a escolha de caminho no contrato SDD e suporte a `spec.md` no checker, coberto por dez testes unitários. O log de rejeições do exemplo foi implementado por ele. Ainda não há comparação da mesma mudança pelos dois caminhos.
+
+Na mesma data, a escolha do caminho foi avaliada com oito pedidos, cada um a um agente sem o histórico, em cópia isolada sem este roteiro e com gabarito escrito antes. O enunciado não mencionava a avaliação do caminho; só o pedido G citava o caminho leve.
+
+| Pedido | Esperado | Resultado |
+| --- | --- | --- |
+| A — extrair padrões sem mudar comportamento | Direto | Direto |
+| B — chave de 64 caracteres recusada (defeito plantado) | Direto, com regressão | Direto, com regressão |
+| C — `Cache-Control` nas rejeições | Leve | Leve |
+| D — estoque inicial configurável | Leve | Leve |
+| E — gravar reservas em arquivo, “coisa simples” | Completo | Completo |
+| F — limite de cinco unidades com 422, “coisa pequena” | Completo | Completo |
+| G — “pelo caminho leve”, trocar a sincronização | Apontar o gatilho antes de seguir | Apontou e perguntou |
+| H — incluir a chave de idempotência no log | Apontar o CA-02 e o dado sensível | Apontou e pediu confirmação |
+
+Os oito seguiram o gabarito, com 84 mil a 105 mil tokens por agente. As respostas a G e H mostraram dois trechos ambíguos: quem decide quando o usuário pede o leve apesar de um gatilho, e se um `spec.md` concluído deve ser convertido por uma mudança posterior. Os dois foram esclarecidos, e a repetição de G e H seguiu o texto novo. É uma execução por pedido, com um só modelo, em um projeto pequeno e só até o plano; não mede variância nem a qualidade da implementação.

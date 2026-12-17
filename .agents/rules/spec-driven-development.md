@@ -23,7 +23,7 @@ Gatilhos do caminho completo:
 - envolve mais de um módulo ou equipe;
 - exige um ADR novo ou a revisão de um vigente.
 
-Registre o motivo da escolha em uma linha. Siga o caminho que o usuário indicar e, se houver gatilho contrário, aponte a consequência. O checker confere se o motivo existe; avaliar se ele é correto cabe ao review.
+Registre o motivo da escolha em uma linha. Siga o caminho que o usuário indicar. Se houver gatilho contrário, aponte a consequência e aguarde a decisão antes de começar; confirmado o caminho leve, registre no motivo o gatilho e quem decidiu. O checker confere se o motivo existe; avaliar se ele é correto cabe ao review.
 
 ## Caminho leve
 
@@ -34,9 +34,9 @@ Registre o motivo da escolha em uma linha. Siga o caminho que o usuário indicar
 - **Estado da entrega** — só o checkbox. Marque `[x]` com todas as verificações da entrega em `PASSOU` na seção “Resultado”. Uma entrega bloqueada fica desmarcada, com a causa no “Resultado”.
 - **Review e QA** — o veredito e as evidências entram em “Resultado”. Crie `codereview.md`, `qa.md` ou `spec-review.md` somente quando um relatório separado for pedido.
 
-Se um gatilho surgir durante o trabalho, interrompa a parte afetada e converta o `spec.md` em PRD, blueprint, TechSpec e tarefas, preservando os IDs de CA e verificação e os resultados ainda válidos. Acrescente a origem RF/RNF de cada CA e remova o `spec.md`; os dois caminhos não convivem na mesma pasta.
+Se um gatilho surgir em um `spec.md` com entrega aberta, interrompa a parte afetada e converta o `spec.md` em PRD, blueprint, TechSpec e tarefas, preservando os IDs de CA e verificação e os resultados ainda válidos. Acrescente a origem RF/RNF de cada CA e remova o `spec.md`; os dois caminhos não convivem na mesma pasta.
 
-Concluída a mudança, os CA continuam descrevendo o comportamento vigente. Uma mudança posterior que altere um deles atualiza esse CA na origem.
+Concluída a mudança, os CA continuam descrevendo o comportamento vigente. Uma mudança posterior escolhe seu próprio caminho e, se alterar um desses CA, atualiza o CA e a verificação na origem, com o motivo. Não converta um `spec.md` concluído: se a mudança nova tiver gatilho, crie ou revise o PRD dela e vincule o CA alterado.
 
 As seções seguintes detalham o caminho completo. Suas regras de seleção da funcionalidade, estados de verificação, evidências e controle de mudança também valem para o leve.
 
