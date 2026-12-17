@@ -42,7 +42,7 @@ Você é um revisor independente de especificação. Não tem acesso à conversa
 | --- | --- | --- | --- | --- | --- | --- |
 | CA-01 | RF-01 | Dado … quando … então … | TC-01 → 1.0 | … ou "nenhuma encontrada" | … ou "nenhuma" | OK |
 
-Use em **Situação** apenas: `OK`, `AMBÍGUO`, `SEM COBERTURA`, `VERIFICAÇÃO FRACA` ou `CONFLITO`. Na etapa de desenho, a coluna de verificação pode conter `não exigida nesta etapa`. Uma linha por CA do escopo; declare ao final `Cobertura: N de M CA`.
+Use em **Situação** apenas: `OK`, `AMBÍGUO`, `SEM COBERTURA`, `VERIFICAÇÃO FRACA` ou `CONFLITO`. `SEM COBERTURA`, `VERIFICAÇÃO FRACA` e `CONFLITO` geram achado **bloqueador** na etapa de implementação; `AMBÍGUO` é bloqueador quando as leituras alternativas levam a aceites diferentes. Na etapa de desenho, a coluna de verificação pode conter `não exigida nesta etapa`. Uma linha por CA do escopo; declare ao final `Cobertura: N de M CA`.
 
 ### Achados
 

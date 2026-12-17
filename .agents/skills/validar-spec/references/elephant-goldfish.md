@@ -30,4 +30,4 @@ Registre no relatório:
 - **Intenção divergente** — casos em que o próprio autor precisou mudar o gabarito.
 - Tempo e tokens de autor, revisor, consolidação e correções, quando disponíveis.
 
-Para comparar modos ou versões do kit, rode as mesmas revisões em sessões novas com o mesmo modelo, prompt e escopo. Quando houver defeitos plantados, quem avalia guarda a lista fora de ambas as passagens e calcula quantos foram encontrados. O [roteiro de avaliação](../../../../docs/sdd-validation.md) define a comparação.
+Para comparar modos ou versões do kit, rode as mesmas revisões em sessões novas com o mesmo modelo, prompt e escopo. Quando houver defeitos plantados, quem avalia guarda a lista fora de ambas as passagens e calcula quantos foram encontrados, e se a severidade atribuída está correta. A cópia precisa refletir a etapa avaliada: para prontidão de implementação, use o plano antes da execução, com tarefas `pendente` e sem registros de execução; um plano já concluído e afirmações sobre código ausente geram achados do setup, não da especificação. O [roteiro de avaliação](../../../../docs/sdd-validation.md) define a comparação.
