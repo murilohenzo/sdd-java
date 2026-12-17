@@ -1,6 +1,6 @@
 ---
 name: executar-task
-description: Implementa ou retoma tarefas de uma funcionalidade com PRD, TechSpec e plano existentes, validando o resultado e atualizando o progresso. Não use para pedidos restritos a planejamento, revisão ou QA.
+description: Implementa ou retoma tarefas de uma funcionalidade com PRD, TechSpec e plano existentes, ou entregas de um spec.md do caminho leve, validando o resultado e atualizando o progresso. Não use para pedidos restritos a planejamento, revisão ou QA.
 ---
 
 # Executar tarefa
@@ -8,6 +8,8 @@ description: Implementa ou retoma tarefas de uma funcionalidade com PRD, TechSpe
 ## Entrada e leitura
 
 Leia [o contrato SDD](../../rules/spec-driven-development.md) e [execução e evidências](../../rules/execution.md). Resolva a funcionalidade em `tasks/prd-<slug>/` e comece por `tasks.md` e pela tarefa selecionada.
+
+No caminho leve, leia o `spec.md` e a seção “Caminho leve” do contrato. Use as entregas como tarefas, pelo checkbox, e registre as evidências em “Resultado”; os passos sobre índice, arquivo da tarefa e estado `em_andamento` não se aplicam. Se surgir um gatilho do caminho completo, siga a conversão descrita no contrato antes de implementar o trecho afetado.
 
 ## Procedimento
 

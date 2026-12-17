@@ -7,7 +7,7 @@ description: Valida uma funcionalidade implementada contra os critérios de acei
 
 ## Entrada e leitura
 
-Leia [o contrato SDD](../../rules/spec-driven-development.md), [execução e evidências](../../rules/execution.md) e [o template](references/TEMPLATE.md). Em `tasks/prd-<slug>/`, use PRD, TechSpec e índice de tarefas vigentes. Abra detalhes das tarefas quando necessários para entender a entrega e evidências.
+Leia [o contrato SDD](../../rules/spec-driven-development.md), [execução e evidências](../../rules/execution.md) e [o template](references/TEMPLATE.md). Em `tasks/prd-<slug>/`, use PRD, TechSpec e índice de tarefas vigentes. Abra detalhes das tarefas quando necessários para entender a entrega e evidências. No caminho leve, use o `spec.md`, percorra `CA → verificação → entrega → resultado` e registre casos e veredito em “Resultado”, salvo pedido de relatório separado.
 
 ## Procedimento
 

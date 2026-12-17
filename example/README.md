@@ -44,6 +44,10 @@ A primeira chamada retorna `201`. A segunda retorna `200` com o mesmo identifica
 
 Como exemplo de rastreabilidade, o `CA-05` exige que duas reservas concorrentes preservem o saldo. A TechSpec define `TU-04` para chaves distintas e `TU-05` para a mesma chave. A tarefa 2.0 executa ambos e o QA comprova que restaram quatro unidades nos dois cenários. [PRD](tasks/prd-reserva-estoque/prd.md#critérios-de-aceitação) · [Testes do caso de uso](src/test/java/br/example/reservation/ReserveStockServiceTest.java) · [Aceite verificado](tasks/prd-reserva-estoque/qa.md#aceite-verificado)
 
+## Compare com o caminho leve
+
+A API registra em log o código de cada rejeição. A mudança fica só no adaptador HTTP, então coube em um único arquivo: critérios, desenho, verificações, entrega e resultado. Compare o volume com o percurso acima, lembrando que as duas mudanças têm tamanhos diferentes. [Spec](tasks/prd-log-rejeicoes/spec.md) · [Testes](src/test/java/br/example/reservation/adapters/inbound/http/ReservationRejectionLogTest.java)
+
 ## Avalie a revisão independente
 
 Em uma sessão com delegação em contexto novo, faça este pedido ao agente:

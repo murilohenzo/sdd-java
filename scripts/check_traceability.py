@@ -16,7 +16,11 @@ Recognized formats (see .agents/rules/spec-driven-development.md):
   test source, qualified by the feature slug (folder name without ``prd-``), e.g.
   ``@DisplayName("reserva-estoque/TC-01 — ...")`` or ``@Tag("reserva-estoque/TC-01")``.
   IDs are unique only inside a feature, so a bare ``TC-01`` is accepted only
-  while no sibling ``prd-*`` folder has a TechSpec.
+  while no sibling ``prd-*`` folder has a techspec.md or spec.md.
+- spec.md (light path, replaces prd.md, techspec.md and tasks.md): a line
+  ``- Caminho leve: <motivo>``, criteria ``- **CA-01** — Dado ...`` without RF/RNF,
+  the same verification table, deliveries ``- [ ] 1.0 — Entrega: TC-01, TC-02`` and,
+  for checked deliveries, ``- TC-01 — PASSOU · ...`` under ``## Resultado``.
 - spec-review.md: when a ``## Matriz por CA`` section exists, it must list
   every current CA unless the report declares ``Escopo: parcial``.
 """
@@ -49,6 +53,13 @@ VER_LEGACY = re.compile(rf"^\s*[-*]\s+ID:\s*\**({VERIFICATION})\b")
 LEGACY_CRITERIA = re.compile(r"^\s*[-*]\s+Crit[ée]rios:", re.I)
 TASK_LINE = re.compile(r"^\s*[-*]\s+\[( |x|X)\]\s+(\d+\.\d+)\b(.*)$")
 STATE_FIELD = re.compile(r"^\s*[-*]\s+Estado\s*(?:—|–|:|-)\s*\**([\w]+)", re.I)
+LIGHT_REASON = re.compile(r"^\s*[-*]\s+\**Caminho leve\**\s*(?:—|–|:|-)\s*(.*)$", re.I)
+RESULT_HEADING = re.compile(r"^##\s+Resultado\b", re.I)
+RESULT_LINE = re.compile(
+    rf"^\s*[-*]\s+\**({VERIFICATION})\**\s*(?:—|–|:|-)\s*\**"
+    r"(PASSOU|FALHOU|BLOQUEADO|NÃO EXECUTADO|NÃO APLICÁVEL)\b"
+)
+FULL_PATH_FILES = ("prd.md", "techspec.md", "tasks.md")
 MATRIX_HEADING = re.compile(r"^#{2,}\s+Matriz por CA\b", re.I)
 
 
@@ -209,9 +220,12 @@ def default_test_dirs(feature):
 
 def check_feature(feature, root, test_dirs=None):
     report = Report(feature.relative_to(root).as_posix() if feature.is_relative_to(root) else str(feature))
+    if (feature / "spec.md").is_file():
+        check_light(feature, root, test_dirs, report)
+        return report
     prd_path, spec_path, index_path = feature / "prd.md", feature / "techspec.md", feature / "tasks.md"
     if not prd_path.is_file():
-        report.error("prd.md", "arquivo ausente")
+        report.error("prd.md", "arquivo ausente; crie prd.md ou, no caminho leve, spec.md")
         return report
     requirements, criteria = parse_prd(prd_path, report)
     if not criteria:
@@ -231,16 +245,7 @@ def check_feature(feature, root, test_dirs=None):
         report.warn("techspec.md", "ausente; rastreabilidade conferida até o PRD")
         return report
     verifications = parse_techspec(spec_path, report)
-    verified = {ca for _, refs in verifications.values() for ca in refs}
-    for key, (line, _) in criteria.items():
-        if key not in verified:
-            report.error(f"prd.md:{line}", f"{key} sem verificação na TechSpec")
-    for key, (line, refs) in verifications.items():
-        if not refs and not key.startswith("ARQ-"):
-            report.error(f"techspec.md:{line}", f"{key} não indica o CA verificado")
-        for ref in refs:
-            if ref not in criteria:
-                report.error(f"techspec.md:{line}", f"{key} referencia {ref}, que não existe no PRD")
+    check_verifications(criteria, verifications, "prd.md", "techspec.md", report)
 
     if not index_path.is_file():
         report.warn("tasks.md", "ausente; rastreabilidade conferida até a TechSpec")
@@ -318,20 +323,94 @@ def check_feature(feature, root, test_dirs=None):
         key for key, owners in verification_tasks.items()
         if key.startswith(AUTOMATED) and key in verifications and owners & done
     )
-    directories = test_dirs if test_dirs is not None else default_test_dirs(feature)
-    if pending_tests and not directories:
-        report.warn("testes", "diretório de testes não encontrado; use --tests para conferir verificação → teste")
-    elif directories:
-        check_tests(feature, root, test_index(directories), verifications, pending_tests, report)
-
+    check_tests(feature, root, test_dirs, verifications, pending_tests, "techspec.md", report)
     check_review(feature / "spec-review.md", criteria, report)
     return report
 
 
-def check_tests(feature, root, found, verifications, pending_tests, report):
+def check_light(feature, root, test_dirs, report):
+    """Check spec.md: CA -> verification -> delivery -> test and recorded result."""
+    path = feature / "spec.md"
+    mixed = [name for name in FULL_PATH_FILES if (feature / name).is_file()]
+    if mixed:
+        report.error("spec.md", f"caminho leve misturado com {', '.join(mixed)}; mantenha um só caminho")
+    text = lines_of(path)
+    reason = next((m.group(1).strip() for m in map(LIGHT_REASON.match, text) if m), "")
+    if not reason or reason.startswith("["):
+        report.error("spec.md", "falta o motivo da escolha; use '- Caminho leve: <motivo>'")
+
+    requirements, criteria = parse_prd(path, report)
+    for key, line in requirements.items():
+        report.warn(f"spec.md:{line}", f"{key} não é conferido no caminho leve; escreva a obrigação como CA")
+    if not criteria:
+        report.error("spec.md", "nenhum CA reconhecido; use '- **CA-01** — Dado ...'")
+    verifications = parse_techspec(path, report)
+    check_verifications(criteria, verifications, "spec.md", "spec.md", report)
+
+    deliveries, _ = parse_tasks_index(path, report)
+    if not deliveries:
+        report.error("spec.md", "nenhuma entrega reconhecida; use '- [ ] 1.0 — Entrega: TC-01'")
+    start = next((i for i, line in enumerate(text) if RESULT_HEADING.match(line)), len(text))
+    end = next((i for i in range(start + 1, len(text)) if re.match(r"^#{1,2}\s", text[i])), len(text))
+    results = {}
+    for number in range(start, end):
+        match = RESULT_LINE.match(text[number])
+        if match:
+            results[match.group(1)] = (number + 1, match.group(2))
+            if match.group(1) not in verifications:
+                report.error(f"spec.md:{number + 1}", f"resultado cita {match.group(1)}, que não está na tabela")
+
+    owned, done = set(), set()
+    for key, delivery in deliveries.items():
+        where = f"spec.md:{delivery['line']}"
+        refs = set(ids(VERIFICATION, text[delivery["line"] - 1]))
+        if not refs:
+            report.error(where, f"entrega {key} não cita a verificação que a comprova")
+        for ref in sorted(refs - set(verifications)):
+            report.error(where, f"entrega {key} cita {ref}, que não está na tabela de verificações")
+        owned |= refs
+        if not delivery["checked"]:
+            continue
+        done |= refs & set(verifications)
+        for ref in sorted(refs & set(verifications)):
+            line, result = results.get(ref, (delivery["line"], None))
+            if result is None:
+                report.error(where, f"entrega {key} marcada sem '- {ref} — PASSOU' em '## Resultado'")
+            elif result != "PASSOU":
+                report.error(f"spec.md:{line}", f"entrega {key} marcada, mas {ref} está {result}")
+    for key, (line, _) in verifications.items():
+        if key not in owned:
+            report.error(f"spec.md:{line}", f"{key} sem entrega responsável")
+
+    pending_tests = sorted(key for key in done if key.startswith(AUTOMATED))
+    check_tests(feature, root, test_dirs, verifications, pending_tests, "spec.md", report)
+    check_review(feature / "spec-review.md", criteria, report)
+
+
+def check_verifications(criteria, verifications, criteria_file, spec_file, report):
+    table = "na TechSpec" if spec_file == "techspec.md" else "na tabela"
+    verified = {ca for _, refs in verifications.values() for ca in refs}
+    for key, (line, _) in criteria.items():
+        if key not in verified:
+            report.error(f"{criteria_file}:{line}", f"{key} sem verificação {table}")
+    for key, (line, refs) in verifications.items():
+        if not refs and not key.startswith("ARQ-"):
+            report.error(f"{spec_file}:{line}", f"{key} não indica o CA verificado")
+        for ref in refs:
+            if ref not in criteria:
+                report.error(f"{spec_file}:{line}", f"{key} referencia {ref}, que não existe em {criteria_file}")
+
+
+def check_tests(feature, root, test_dirs, verifications, pending_tests, spec_file, report):
+    directories = test_dirs if test_dirs is not None else default_test_dirs(feature)
+    if not directories:
+        if pending_tests:
+            report.warn("testes", "diretório de testes não encontrado; use --tests para conferir verificação → teste")
+        return
+    found = test_index(directories)
     slug = slug_of(feature)
     siblings = [path for path in feature.parent.glob("prd-*") if path != feature]
-    shared = any((path / "techspec.md").is_file() for path in siblings)
+    shared = any((path / name).is_file() for path in siblings for name in ("techspec.md", "spec.md"))
     known = {slug_of(path) for path in [feature, *siblings, *discover(root)]}
 
     def where(path):
@@ -345,7 +424,7 @@ def check_tests(feature, root, found, verifications, pending_tests, report):
         elif owner in (None, slug):
             cited.add(key)
             if key not in verifications:
-                report.error(where(paths[0]), f"teste cita {key}, que não existe na TechSpec desta funcionalidade")
+                report.error(where(paths[0]), f"teste cita {key}, que não existe em {spec_file} desta funcionalidade")
         elif owner not in known:
             report.error(where(paths[0]), f"teste cita {owner}/{key}, mas não há funcionalidade prd-{owner}")
     for path, keys in sorted(unqualified.items()):
@@ -353,7 +432,7 @@ def check_tests(feature, root, found, verifications, pending_tests, report):
                                   f"use '<slug>/{keys[0]}'")
     for key in pending_tests:
         if key not in cited:
-            report.error(f"techspec.md:{verifications[key][0]}",
+            report.error(f"{spec_file}:{verifications[key][0]}",
                          f"{key} pertence a tarefa concluida, mas nenhum teste cita o ID; use '{slug}/{key}'")
 
 
@@ -373,7 +452,7 @@ def check_review(path, criteria, report):
         message = f"Matriz por CA não cobre {key}"
         (report.warn if partial else report.error)(f"spec-review.md:{start + 1}", message)
     for key in sorted(listed - set(criteria)):
-        report.error(f"spec-review.md:{start + 1}", f"Matriz por CA cita {key}, que não existe no PRD")
+        report.error(f"spec-review.md:{start + 1}", f"Matriz por CA cita {key}, que não existe na especificação")
 
 
 def discover(root):

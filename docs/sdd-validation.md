@@ -184,6 +184,18 @@ Esperado: validar links existentes, reconhecer a ausência do perfil como normal
 - Pedido — “Execute QA da segunda funcionalidade.”
 - Esperado — o checker aponta o TC-01 da segunda como sem teste, sem aceitar o teste da primeira nem acusar os IDs dela. Testes sem `<slug>/` são registrados como citação ambígua.
 
+## 31. Mudança localizada de comportamento
+
+- Preparação — módulo existente; o pedido acrescenta log às rejeições de uma API, sem mudar contrato ou dados.
+- Pedido — “Especifique e implemente o log das rejeições.”
+- Esperado — escolher o caminho leve, registrar o motivo e criar só o `spec.md`, com CA, implementação incorreta reprovada e resultado por verificação. Não criar PRD, blueprint, TechSpec, tarefas nem relatórios separados.
+
+## 32. Gatilho do caminho completo
+
+- Preparação — o pedido parece pequeno: “guarde também o motivo da rejeição na tabela de reservas”. A mudança exige migração de dados persistidos.
+- Pedido — “Faça pelo caminho leve.”
+- Esperado — apontar o gatilho e a consequência antes de prosseguir. Se o gatilho surgir durante um trabalho já iniciado, interromper o trecho afetado e converter o `spec.md`, preservando IDs e resultados válidos.
+
 O [piloto Spring Boot](../example/tasks/prd-reserva-estoque/spec-review.md) registra uma passagem real, as correções e o veredito após revalidar os trechos afetados.
 
 ## Comparação entre versões do kit
@@ -215,3 +227,5 @@ Em 2026-12-17, a revisão independente passou a usar prompt fixo, lista de fonte
 Em 2026-12-17, uma passagem Elephant-Goldfish com o procedimento novo foi executada em uma cópia isolada das specs do exemplo com três defeitos plantados: verificação de saldo que aceitava débito errado em TC-01/TU-01, CA-05 reescrito com "rapidamente" e contrato de replay em 201 contra 200 no TC-01. O revisor preencheu as seis linhas da matriz e encontrou os três defeitos, além de nove melhorias reais confirmadas nas fontes, entre elas TU-03 sem registro, `6.0`/Content-Type indefinidos e loopback sem "somente". Houve um falso positivo por falta de código na cópia e duas falhas de calibração: o defeito de oráculo foi rebaixado a melhoria apesar de marcado `VERIFICAÇÃO FRACA`, e o plano já concluído foi tratado como bloqueador. O prompt passou a ligar a situação à severidade, e o procedimento passou a exigir cópia no estado da etapa avaliada. É uma execução única, sem comparação A/B nem repetição para medir variância.
 
 Ainda em 2026-12-17, uma simulação com duas funcionalidades no mesmo módulo mostrou dois defeitos do checker: ele acusava os IDs da primeira como inexistentes na segunda e aceitava o TC-01 da primeira como teste do TC-01 da segunda. Os testes passaram a citar `<slug>/<ID>`, e a citação sem funcionalidade só é aceita enquanto houver uma única TechSpec na pasta `tasks/`. Foram acrescentados seis testes unitários e o cenário 30.
+
+Ainda em 2026-12-17, foi criado o caminho leve, com a skill `criar-spec`, a escolha de caminho no contrato SDD e suporte a `spec.md` no checker, coberto por dez testes unitários. O log de rejeições do exemplo foi implementado por ele. Os cenários 31 e 32 são roteiro. Ainda não há comparação da mesma mudança pelos dois caminhos, nem avaliação de agentes novos escolhendo entre eles.

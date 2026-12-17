@@ -26,6 +26,18 @@ Para ler a entrega na ordem em que foi construída, siga o [percurso do exemplo]
 
 ## Conduza o fluxo SDD
 
+### Escolha o caminho
+
+| Caminho | Quando usar | O que você revisa |
+| --- | --- | --- |
+| **Direto** | Corrigir o que já era esperado, refatorar ou editar texto | O diff |
+| **Leve** | Mudar um comportamento em um módulo | Um `spec.md` de até uma página |
+| **Completo** | Quebrar contrato público, mexer em dados persistidos, concorrência ou segurança, envolver mais de um módulo ou exigir ADR | PRD, blueprint, TechSpec e tarefas |
+
+O agente registra o motivo da escolha e você pode mudá-la. Se um gatilho do completo surgir no meio do trabalho, o `spec.md` é convertido sem perder os IDs. [Regra e gatilhos](.agents/rules/spec-driven-development.md#escolha-do-caminho) · [Criar spec](.agents/skills/criar-spec/SKILL.md) · [Exemplo do caminho leve](example/tasks/prd-log-rejeicoes/spec.md)
+
+### Caminho completo
+
 O fluxograma mostra uma entrega completa. Use o caminho e as etapas autorizadas no pedido. [Contrato SDD](.agents/rules/spec-driven-development.md)
 
 ```mermaid
@@ -56,6 +68,8 @@ flowchart TD
 Indique ao agente a funcionalidade pelo caminho ou slug e diga até qual etapa ele pode avançar. Por exemplo, “Crie o PRD e o blueprint de reserva de estoque” delimita a descoberta. “Retome a tarefa 2.0 do PRD informado” começa pelo estado da entrega. O contrato SDD define quando cada artefato está `pronto` e o que permite encerrar a funcionalidade. [Contrato SDD](.agents/rules/spec-driven-development.md)
 
 ### Onde fica cada informação
+
+No caminho leve, a pasta tem só o `spec.md`. No completo:
 
 ```text
 tasks/prd-<slug>/
@@ -127,7 +141,7 @@ python scripts/check_traceability.py
 python -m unittest discover -s scripts/tests -v
 ```
 
-O primeiro check cobre metadados das skills e links locais do kit. O segundo percorre cada `tasks/prd-*` e confere a cadeia `RF/RNF → CA → verificação → tarefa → teste`: requisito sem CA, CA sem verificação ou fora do mapa, IDs soltos, dependências ausentes ou cíclicas, checkbox incoerente com o estado, verificação automatizada de tarefa concluída sem teste que cite o ID e matriz por CA incompleta no `spec-review.md`. Os testes citam `<slug>/<ID>`, como `reserva-estoque/TC-01`, para que funcionalidades do mesmo módulo não compartilhem evidência por engano. Passe a pasta da funcionalidade e `--tests <dir>` quando os testes não estiverem em `<módulo>/src/test`. O checker prova que a cadeia está ligada, não que os critérios ou os testes são bons; essa parte cabe ao `validar-spec`. Para verificar a API, rode a suíte Maven do exemplo. Para avaliar o comportamento da LLM, compare achados válidos, falsos positivos, tempo e tokens totais usando os mesmos artefatos de entrada. [Roteiro de avaliação](docs/sdd-validation.md#comparação-entre-versões-do-kit)
+O primeiro check cobre metadados das skills e links locais do kit. O segundo percorre cada `tasks/prd-*` e confere a cadeia `RF/RNF → CA → verificação → tarefa → teste`: requisito sem CA, CA sem verificação ou fora do mapa, IDs soltos, dependências ausentes ou cíclicas, checkbox incoerente com o estado, verificação automatizada de tarefa concluída sem teste que cite o ID e matriz por CA incompleta no `spec-review.md`. Os testes citam `<slug>/<ID>`, como `reserva-estoque/TC-01`, para que funcionalidades do mesmo módulo não compartilhem evidência por engano. Passe a pasta da funcionalidade e `--tests <dir>` quando os testes não estiverem em `<módulo>/src/test`. No caminho leve, confere `CA → verificação → entrega → teste`, o motivo da escolha e um `PASSOU` registrado para cada verificação de entrega marcada. O checker prova que a cadeia está ligada, não que os critérios ou os testes são bons; essa parte cabe ao `validar-spec`. Para verificar a API, rode a suíte Maven do exemplo. Para avaliar o comportamento da LLM, compare achados válidos, falsos positivos, tempo e tokens totais usando os mesmos artefatos de entrada. [Roteiro de avaliação](docs/sdd-validation.md#comparação-entre-versões-do-kit)
 
 ## Licença
 

@@ -7,7 +7,7 @@ description: Cria ou atualiza PRD com requisitos, critérios de aceitação e bl
 
 ## Entrada e leitura
 
-Use o pedido e o contexto do produto disponível. Leia [o contrato SDD](../../rules/spec-driven-development.md), [a regra de análise](../../rules/project-analysis.md), o perfil local quando existir e [o template](references/TEMPLATE.md). Identifique o slug e preserve o histórico de revisões e os IDs do PRD existente. Em correções editoriais, limite a atualização aos trechos e referências afetados.
+Use o pedido e o contexto do produto disponível. Leia [o contrato SDD](../../rules/spec-driven-development.md), [a regra de análise](../../rules/project-analysis.md), o perfil local quando existir e [o template](references/TEMPLATE.md). Identifique o slug e preserve o histórico de revisões e os IDs do PRD existente. Em uma mudança nova, confirme pela “Escolha do caminho” do contrato que o caminho completo se aplica; caso contrário, use [criar-spec](../criar-spec/SKILL.md). Em correções editoriais, limite a atualização aos trechos e referências afetados.
 
 ## Procedimento
 
