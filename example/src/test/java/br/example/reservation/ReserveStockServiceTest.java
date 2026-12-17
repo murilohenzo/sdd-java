@@ -31,7 +31,7 @@ class ReserveStockServiceTest {
             new InMemoryReservationStore(new ReservationLedger(SKU, 10)));
 
     @Test
-    @DisplayName("TU-01 — CA-01: a primeira confirmação debita exatamente seis")
+    @DisplayName("reserva-estoque/TU-01 — CA-01: a primeira confirmação debita exatamente seis")
     void firstConfirmationDebitsExactlySix() {
         ReservationConfirmation confirmation = service.reserve("first", SKU, 6);
 
@@ -41,7 +41,7 @@ class ReserveStockServiceTest {
     }
 
     @Test
-    @DisplayName("TU-01 — CA-02: o replay devolve a confirmação original sem novo débito")
+    @DisplayName("reserva-estoque/TU-01 — CA-02: o replay devolve a confirmação original sem novo débito")
     void replayReturnsTheSameConfirmationWithoutDebitingAgain() {
         ReservationConfirmation first = service.reserve("first", SKU, 6);
 
@@ -54,7 +54,7 @@ class ReserveStockServiceTest {
 
     @ParameterizedTest
     @CsvSource({"OTHER-1, 6", "DEMO-1, 5"})
-    @DisplayName("TU-01 — CA-03: o conflito de chave preserva a reserva original e o saldo")
+    @DisplayName("reserva-estoque/TU-01 — CA-03: o conflito de chave preserva a reserva original e o saldo")
     void keyConflictPreservesTheOriginalReservationAndStock(String sku, int quantity) {
         Reservation original = service.reserve("first", SKU, 6).reservation();
 
@@ -68,7 +68,7 @@ class ReserveStockServiceTest {
 
     @ParameterizedTest
     @CsvSource({"OTHER-1, 1, SKU_NOT_FOUND", "DEMO-1, 11, INSUFFICIENT_STOCK"})
-    @DisplayName("TU-02 — CA-04: a rejeição de domínio preserva o saldo e a chave")
+    @DisplayName("reserva-estoque/TU-02 — CA-04: a rejeição de domínio preserva o saldo e a chave")
     void rejectedReservationLeavesTheFullStockAndItsKeyAvailable(
             String sku, int quantity, ReservationRejected.Reason expected) {
         ReservationRejected rejection = assertThrows(ReservationRejected.class,
@@ -91,7 +91,7 @@ class ReserveStockServiceTest {
     }
 
     @Test
-    @DisplayName("TU-04 — CA-05: chaves concorrentes não vendem além do saldo")
+    @DisplayName("reserva-estoque/TU-04 — CA-05: chaves concorrentes não vendem além do saldo")
     void competingKeysCannotOversellStock() throws Exception {
         List<Attempt> attempts = reserveConcurrently("first", "second");
 
@@ -102,7 +102,7 @@ class ReserveStockServiceTest {
     }
 
     @Test
-    @DisplayName("TU-05 — CA-05: a mesma chave concorrente confirma uma única vez")
+    @DisplayName("reserva-estoque/TU-05 — CA-05: a mesma chave concorrente confirma uma única vez")
     void competingRequestsWithTheSameKeyConfirmOnce() throws Exception {
         List<Attempt> attempts = reserveConcurrently("same", "same");
 

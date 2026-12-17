@@ -32,7 +32,7 @@ class ReservationValidationTest {
     @MockitoBean
     private ReserveStock reserveStock;
 
-    @DisplayName("TC-02 — CA-04: entrada inválida responde 400 INVALID_REQUEST sem chamar a porta de entrada")
+    @DisplayName("reserva-estoque/TC-02 — CA-04: entrada inválida responde 400 INVALID_REQUEST sem chamar a porta de entrada")
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidRequests")
     void rejectsInvalidRequestsBeforeTheyReachStock(String scenario, String key, String body) throws Exception {

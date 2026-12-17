@@ -24,7 +24,7 @@ class ReservationHttpTest {
     private TestRestTemplate client;
 
     @Test
-    @DisplayName("TC-01 — CA-01 a CA-03: confirma, faz replay, rejeita reuso da chave e prova o saldo exato")
+    @DisplayName("reserva-estoque/TC-01 — CA-01 a CA-03: confirma, faz replay, rejeita reuso da chave e prova o saldo exato")
     void confirmsReplaysAndRejectsKeyReuseOverHttp() {
         ResponseEntity<JsonNode> first = reserve("first", "DEMO-1", 6);
         assertThat(first.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -46,13 +46,13 @@ class ReservationHttpTest {
     }
 
     @Test
-    @DisplayName("TC-03 — CA-04: SKU válido desconhecido responde 404 SKU_NOT_FOUND")
+    @DisplayName("reserva-estoque/TC-03 — CA-04: SKU válido desconhecido responde 404 SKU_NOT_FOUND")
     void unknownSkuIsNotFound() {
         assertError(reserve("unknown", "OTHER-1", 1), HttpStatus.NOT_FOUND, "SKU_NOT_FOUND");
     }
 
     @Test
-    @DisplayName("TC-04 — CA-04: quantidade acima de todo o saldo responde 409 INSUFFICIENT_STOCK")
+    @DisplayName("reserva-estoque/TC-04 — CA-04: quantidade acima de todo o saldo responde 409 INSUFFICIENT_STOCK")
     void quantityAboveStockIsRejected() {
         assertError(reserve("too-large", "DEMO-1", 11), HttpStatus.CONFLICT, "INSUFFICIENT_STOCK");
     }

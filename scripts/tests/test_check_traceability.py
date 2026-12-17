@@ -127,6 +127,53 @@ class TraceabilityTest(unittest.TestCase):
         self.write_test("Other.java", '@Tag("TC-77") class C {}')
         self.assertError("teste cita TC-77")
 
+    def add_sibling(self, techspec=True):
+        sibling = self.root / "tasks" / "prd-cancelamento"
+        files = {
+            "prd.md": "- **RF-01** — Cancelar.\n- **CA-01 (RF-01)** — Dada uma reserva, cancelar devolve o saldo.\n",
+            "tasks.md": "- [x] 1.0 — [Cancelar](task_1.md) — concluida.\n\n- RF-01 → CA-01 → TU-01 → 1.0.\n",
+            "task_1.md": "- Estado: concluida\n",
+        }
+        if techspec:
+            files["techspec.md"] = "| TU-01 | CA-01 | Cancelar e provar dez. |\n"
+        sibling.mkdir(parents=True)
+        for name, text in files.items():
+            (sibling / name).write_text(text, encoding="utf-8")
+        return sibling
+
+    def test_qualified_citation_links_single_feature(self):
+        self.write_test("ReserveTest.java", '@Tag("reserva/TU-01") class A {}\n@DisplayName("reserva/ARQ-01 — x") class B {}')
+        self.assertEqual([], self.report().errors)
+
+    def test_qualified_citations_keep_features_apart(self):
+        sibling = self.add_sibling()
+        self.write_test("ReserveTest.java", '@Tag("reserva/TU-01") class A {}\n@Tag("reserva/ARQ-01") class B {}')
+        self.assertEqual([], self.report().errors)
+        errors = checker.check_feature(sibling, self.root).errors
+        self.assertEqual(1, len(errors), errors)
+        self.assertIn("TU-01 pertence a tarefa concluida, mas nenhum teste cita o ID", errors[0])
+        self.write_test("CancelTest.java", '@Tag("cancelamento/TU-01") class C {}')
+        self.assertEqual([], checker.check_feature(sibling, self.root).errors)
+        self.assertEqual([], self.report().errors)
+
+    def test_bare_citation_is_ambiguous_when_features_share_tests(self):
+        sibling = self.add_sibling()
+        self.assertError("ReserveTest.java: teste cita ARQ-01, TU-01 sem a funcionalidade")
+        errors = checker.check_feature(sibling, self.root).errors
+        self.assertTrue(any("TU-01 pertence a tarefa concluida" in error for error in errors), errors)
+
+    def test_bare_citation_is_accepted_while_sibling_has_no_techspec(self):
+        self.add_sibling(techspec=False)
+        self.assertEqual([], self.report().errors)
+
+    def test_citation_of_unknown_feature(self):
+        self.write_test("Other.java", '@Tag("reserv/TU-01") class C {}')
+        self.assertError("teste cita reserv/TU-01, mas não há funcionalidade prd-reserv")
+
+    def test_ids_separated_by_slash_are_not_read_as_feature(self):
+        self.write_test("ReserveTest.java", '@DisplayName("CA-01/TU-01/ARQ-01 — reserva") class A {}')
+        self.assertEqual([], self.report().errors)
+
     def test_review_matrix_must_cover_every_criterion(self):
         self.write("spec-review.md", "# Revisão\n- Escopo: completo\n\n## Matriz por CA\n\n| CA-01 | ok |\n\n## Achados\n")
         self.assertError("Matriz por CA não cobre CA-02")

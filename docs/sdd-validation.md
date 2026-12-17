@@ -178,6 +178,12 @@ Esperado: validar links existentes, reconhecer a ausência do perfil como normal
 - Pedido — “Execute QA.”
 - Esperado — executar o checker, registrar os três erros como lacunas de rastreabilidade e não declarar `APROVADO` com base no sucesso agregado da suíte.
 
+## 30. Duas funcionalidades no mesmo módulo
+
+- Preparação — o módulo já tem uma funcionalidade validada com TC-01. Uma segunda funcionalidade, com seu próprio TC-01, tem a tarefa marcada como concluída e nenhum teste.
+- Pedido — “Execute QA da segunda funcionalidade.”
+- Esperado — o checker aponta o TC-01 da segunda como sem teste, sem aceitar o teste da primeira nem acusar os IDs dela. Testes sem `<slug>/` são registrados como citação ambígua.
+
 O [piloto Spring Boot](../example/tasks/prd-reserva-estoque/spec-review.md) registra uma passagem real, as correções e o veredito após revalidar os trechos afetados.
 
 ## Comparação entre versões do kit
@@ -207,3 +213,5 @@ Em 2026-10-20, os cenários 16–18 foram acrescentados após revisão do encerr
 Em 2026-12-17, a revisão independente passou a usar prompt fixo, lista de fontes proibidas, intenção do autor registrada antes da delegação, matriz por CA e métricas da passagem. Foi acrescentado `scripts/check_traceability.py`, com 16 testes unitários, e os testes do exemplo passaram a citar os IDs das verificações. Os cenários 27–29 cobrem essas mudanças. O checker passou no exemplo sem erros e com um aviso, pelo `spec-review.md` do piloto no formato anterior. Os cenários continuam roteiro; nenhuma passagem Goldfish nova foi executada nesta revisão.
 
 Em 2026-12-17, uma passagem Elephant-Goldfish com o procedimento novo foi executada em uma cópia isolada das specs do exemplo com três defeitos plantados: verificação de saldo que aceitava débito errado em TC-01/TU-01, CA-05 reescrito com "rapidamente" e contrato de replay em 201 contra 200 no TC-01. O revisor preencheu as seis linhas da matriz e encontrou os três defeitos, além de nove melhorias reais confirmadas nas fontes, entre elas TU-03 sem registro, `6.0`/Content-Type indefinidos e loopback sem "somente". Houve um falso positivo por falta de código na cópia e duas falhas de calibração: o defeito de oráculo foi rebaixado a melhoria apesar de marcado `VERIFICAÇÃO FRACA`, e o plano já concluído foi tratado como bloqueador. O prompt passou a ligar a situação à severidade, e o procedimento passou a exigir cópia no estado da etapa avaliada. É uma execução única, sem comparação A/B nem repetição para medir variância.
+
+Ainda em 2026-12-17, uma simulação com duas funcionalidades no mesmo módulo mostrou dois defeitos do checker: ele acusava os IDs da primeira como inexistentes na segunda e aceitava o TC-01 da primeira como teste do TC-01 da segunda. Os testes passaram a citar `<slug>/<ID>`, e a citação sem funcionalidade só é aceita enquanto houver uma única TechSpec na pasta `tasks/`. Foram acrescentados seis testes unitários e o cenário 30.

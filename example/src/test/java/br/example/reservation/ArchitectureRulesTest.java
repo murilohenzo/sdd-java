@@ -14,7 +14,7 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyP
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.type;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
-@DisplayName("ARQ-01 — fronteiras hexagonais do ADR 0002")
+@DisplayName("reserva-estoque/ARQ-01 — fronteiras hexagonais do ADR 0002")
 @AnalyzeClasses(packagesOf = ReservationApplication.class, importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureRulesTest {
 
