@@ -15,8 +15,8 @@ Resolva o slug conforme [o contrato SDD](../../rules/spec-driven-development.md)
 2. Carregue as regras e skills pertinentes ao desenho. Investigue os chamadores, consumidores e pontos de extensão que o blueprint deixou em aberto. Consulte documentação primária compatível com as versões quando necessário.
 3. Separe estado atual da solução proposta. Nomeie arquivos/componentes a criar ou modificar, responsabilidades, fluxo, contratos, compatibilidade, falhas e riscos relevantes. Referencie contratos versionados; não mantenha cópias concorrentes de schemas.
 4. Use a matriz para justificar a abordagem e resolver pendências de desenho. Quando surgir uma alternativa ou evidência material, reavalie com [avaliar-arquitetura](../avaliar-arquitetura/SKILL.md) e atualize a análise afetada. Vincule os ADRs aplicáveis e registre suas consequências no desenho. Se a escolha alterar escopo ou aceite, reconcilie o PRD antes de fechar o desenho.
-5. Mapeie cada CA a casos `TU-*`, `TI-*`, `TC-*`, `E2E-*` ou `MAN-*`, com cenário, resultado esperado e meio de execução. Escolha o menor nível suficiente e registre infraestrutura necessária. Não crie E2E visual para serviço sem UI.
-6. Salve `techspec.md` com revisão do PRD de origem, links para a análise aplicada, estado, fontes e pendências. Confira cobertura dos CA, riscos de migração quando aplicáveis e conformidade com as decisões e regras relevantes.
+5. Mapeie cada CA a casos `TU-*`, `TI-*`, `TC-*`, `E2E-*` ou `MAN-*`, com cenário, resultado esperado e meio de execução. Para cada caso, nomeie uma implementação incorreta plausível que ele reprova; se nenhuma for reprovada, fortaleça o oráculo antes de seguir. Escolha o menor nível suficiente e registre infraestrutura necessária. Não crie E2E visual para serviço sem UI.
+6. Salve `techspec.md` com revisão do PRD de origem, links para a análise aplicada, estado, fontes e pendências. Confira cobertura dos CA, riscos de migração quando aplicáveis e conformidade com as decisões e regras relevantes. Execute `python scripts/check_traceability.py tasks/prd-<slug>` quando disponível; nesta etapa, nenhum CA pode ficar sem verificação.
 
 ## Saída e conclusão
 

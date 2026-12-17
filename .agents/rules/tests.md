@@ -39,6 +39,10 @@ Escolha a distribuição da suíte pelo comportamento e risco do módulo, sem im
 
 Não use um contexto completo para testar uma classe que pode ser testada sem framework. Não use mock para validar justamente a integração que o teste deveria comprovar.
 
+## Vínculo com a especificação
+
+No fluxo SDD, todo teste que executa uma verificação automatizada da TechSpec (`TU-*`, `TI-*`, `TC-*`, `E2E-*`, `ARQ-*`) cita o ID no nome visível, por exemplo `@DisplayName("TC-01 — CA-01: ...")`, ou em `@Tag("TC-01")`. Um caso pode ter vários testes; um teste deve verificar um único caso sempre que o cenário permitir. Assim, a evidência de cada caso aponta para `Classe#método` do teste que carrega o ID, e `scripts/check_traceability.py` confere o elo verificação → teste. O relatório XML do Surefire usa o nome do método por padrão; para exibir o `@DisplayName`, configure o reporter JUnit 5 do plugin, se o projeto quiser.
+
 ## Fixtures e dados
 
 Mantenha fixtures no código de teste, preferencialmente em src/test/java/.../testsupport/. Use builders ou factories nomeadas quando reduzirem ruído e deixarem a intenção evidente. Não compartilhe estado mutável entre testes e não coloque código de produção em fixtures.

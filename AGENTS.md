@@ -19,7 +19,7 @@ Em uma entrega SDD completa, siga PRD com blueprint da funcionalidade → TechSp
 - Matriz de impacto e trade-offs e decisão sobre ADR: [avaliar-arquitetura](.agents/skills/avaliar-arquitetura/SKILL.md).
 - Solução técnica derivada do PRD: [criar-techspec](.agents/skills/criar-techspec/SKILL.md).
 - Entregas e dependências derivadas da TechSpec: [criar-tasks](.agents/skills/criar-tasks/SKILL.md).
-- Ambiguidades, lacunas e rastreabilidade: [validar-spec](.agents/skills/validar-spec/SKILL.md).
+- Ambiguidades, lacunas e rastreabilidade: [validar-spec](.agents/skills/validar-spec/SKILL.md). A parte mecânica da rastreabilidade é conferida por `scripts/check_traceability.py`, quando disponível.
 - Implementar ou continuar uma tarefa: [executar-task](.agents/skills/executar-task/SKILL.md).
 - Revisar conformidade do código: [executar-review](.agents/skills/executar-review/SKILL.md).
 - Validar comportamento e critérios de aceitação: [executar-qa](.agents/skills/executar-qa/SKILL.md).

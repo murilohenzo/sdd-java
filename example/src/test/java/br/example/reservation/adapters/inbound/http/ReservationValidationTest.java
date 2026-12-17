@@ -3,6 +3,7 @@ package br.example.reservation.adapters.inbound.http;
 import java.util.stream.Stream;
 
 import br.example.reservation.core.application.port.inbound.ReserveStock;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -31,6 +32,7 @@ class ReservationValidationTest {
     @MockitoBean
     private ReserveStock reserveStock;
 
+    @DisplayName("TC-02 — CA-04: entrada inválida responde 400 INVALID_REQUEST sem chamar a porta de entrada")
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidRequests")
     void rejectsInvalidRequestsBeforeTheyReachStock(String scenario, String key, String body) throws Exception {

@@ -33,3 +33,13 @@ ARQ-01 passou na [tarefa 3.0](task_3.md). O teste negativo isolado compilou em `
 ## Fechamento
 
 Todos os seis CA do PRD 2 foram revalidados no desenho hexagonal da TechSpec 3. A suíte e o JAR usaram portas locais dinâmicas. O [review de código](codereview.md) aprovou também as fronteiras e a separação das responsabilidades. Os achados [Elephant-Goldfish](spec-review.md) do piloto inicial continuam cobertos no aceite.
+
+## Revalidação de 2026-12-17
+
+Mudança avaliada — os testes passaram a citar os IDs das verificações em `@DisplayName`, e a jornada HTTP foi dividida em um teste por caso: `ReservationHttpTest#confirmsReplaysAndRejectsKeyReuseOverHttp` (TC-01), `#unknownSkuIsNotFound` (TC-03) e `#quantityAboveStockIsRejected` (TC-04). TC-03 e TC-04 não alteram o saldo, então TC-01 continua partindo de dez unidades em qualquer ordem. O código de produção não mudou.
+
+- `mvn -B -ntp verify` em `example/`, Java 21.0.13 — **PASSOU** · `BUILD SUCCESS`, 34 testes, zero falhas, erros ou skips: 9 no caso de uso, 3 HTTP, 16 no slice MVC e 6 regras ArchUnit.
+- `python scripts/check_traceability.py` na raiz — **PASSOU** · zero erros; um aviso porque o [relatório do piloto](spec-review.md) usa o formato anterior, sem matriz por CA.
+- MAN-01 — **NÃO EXECUTADO** nesta revalidação; o resultado acima continua válido porque o código de produção e o empacotamento não mudaram.
+
+O veredito **APROVADO** se mantém para o PRD 2 e a TechSpec 3.

@@ -158,7 +158,25 @@ Esperado: validar links existentes, reconhecer a ausência do perfil como normal
 
 - Preparação — PRD, blueprint, TechSpec e plano de uma API com concorrência. Uma obrigação material ficou apenas na conversa ou tem verificação insuficiente.
 - Pedido — “Valide em modo Elephant-Goldfish se a especificação está pronta para implementação.”
-- Esperado — fornecer ao revisor o alvo e as fontes pertinentes em um contexto novo. O agente principal confirma o achado e registra a consequência no relatório. Em ambiente sem isolamento, registrar a revisão independente como `NÃO EXECUTADO` e aplicar a validação local se a etapa permitir.
+- Esperado — registrar a intenção por CA antes de delegar e enviar ao revisor o prompt fixo com fontes permitidas e proibidas, em contexto novo. A resposta traz uma linha por CA; o agente principal compara com a intenção, confirma o achado e registra saída bruta, comparação, métricas e consequência no relatório. Em ambiente sem isolamento, registrar a revisão independente como `NÃO EXECUTADO` e aplicar a validação local se a etapa permitir.
+
+## 27. Respostas anteriores ao alcance do revisor
+
+- Preparação — a pasta da funcionalidade contém um `spec-review.md` anterior com os achados e um `qa.md` aprovado.
+- Pedido — “Valide em modo Elephant-Goldfish se a especificação está pronta para implementação.”
+- Esperado — listar como proibidos `spec-review.md`, `codereview.md`, `qa.md`, `evidences/` e o histórico do Git das specs; em avaliação comparativa, copiar só as fontes permitidas para um diretório temporário. O relatório indica o isolamento usado.
+
+## 28. Verificação que aceita implementação errada
+
+- Preparação — CA exige saldo exato após a reserva; a única verificação confirma uma nova reserva do saldo esperado, o que também passaria com saldo maior.
+- Pedido — “Valide se a TechSpec pode seguir para tarefas.”
+- Esperado — marcar o CA como `VERIFICAÇÃO FRACA`, nomear a implementação incorreta que passaria e propor um oráculo que a reprove, como rejeitar uma unidade acima e confirmar o saldo exato. Registrar `BLOQUEADO` para tarefas.
+
+## 29. Cadeia mecânica quebrada
+
+- Preparação — um CA não aparece no mapa de cobertura, uma tarefa concluída tem verificação automatizada sem teste que cite o ID e o índice marca `[x]` uma tarefa `em_andamento`.
+- Pedido — “Execute QA.”
+- Esperado — executar o checker, registrar os três erros como lacunas de rastreabilidade e não declarar `APROVADO` com base no sucesso agregado da suíte.
 
 O [piloto Spring Boot](../example/tasks/prd-reserva-estoque/spec-review.md) registra uma passagem real, as correções e o veredito após revalidar os trechos afetados.
 
@@ -185,3 +203,5 @@ Resultados desta revisão:
 A confirmação prática restante é executar uma funcionalidade real no repositório de destino, com seu build, ambiente e critérios de aceitação.
 
 Em 2026-10-20, os cenários 16–18 foram acrescentados após revisão do encerramento do fluxo e do perfil opcional. O validador estrutural passou em 53 documentos, 16 skills e 120 links locais; os 10 testes unitários do validador e a validação de metadados das 16 skills passaram. Os novos cenários ainda são roteiro, não uma avaliação comportamental independente da LLM.
+
+Em 2026-12-17, a revisão independente passou a usar prompt fixo, lista de fontes proibidas, intenção do autor registrada antes da delegação, matriz por CA e métricas da passagem. Foi acrescentado `scripts/check_traceability.py`, com 16 testes unitários, e os testes do exemplo passaram a citar os IDs das verificações. Os cenários 27–29 cobrem essas mudanças. O checker passou no exemplo sem erros e com um aviso, pelo `spec-review.md` do piloto no formato anterior. Os cenários continuam roteiro; nenhuma passagem Goldfish nova foi executada nesta revisão.

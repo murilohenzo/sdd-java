@@ -28,17 +28,11 @@
 
 ## Verificação e rastreabilidade
 
-Para cada caso:
+| ID | CA | Cenário, dados e resultado esperado | Implementação incorreta reprovada | Nível, local e execução |
+| --- | --- | --- | --- | --- |
+| [TU-01 \| TI-01 \| TC-01 \| E2E-01 \| MAN-01] | [CA-*] | [precondições, ação e resultado observável] | [falha plausível que este caso reprova] | [menor nível suficiente, teste previsto, comando e diretório] |
 
-- ID: [TU-01 | TI-01 | TC-01 | E2E-01 | MAN-01].
-- Critérios: [CA-*].
-- Cenário e dados: [precondições, ação e casos relevantes].
-- Resultado esperado: [observável e verificável].
-- Nível, ferramenta e local previsto: [menor nível suficiente].
-- Execução: [comando e diretório confirmados, ou procedimento manual].
-- Dependências: [ambiente/serviços necessários ou nenhuma].
-
-[Todos os CA precisam de verificação; não é obrigatório utilizar todos os níveis. Para novo build, explicite comandos propostos e a tarefa que os disponibilizará.]
+[Todos os CA precisam de verificação; não é obrigatório utilizar todos os níveis. A coluna de implementação incorreta mostra que o caso distingue o comportamento exigido de um erro plausível; por exemplo, confirmar uma reserva de quatro prova só que havia ao menos quatro, enquanto rejeitar cinco e confirmar quatro prova o saldo exato. Registre dependências de ambiente abaixo da tabela. Verificações arquiteturais automatizadas usam `**ARQ-01** — [regra e decisão protegida]`. Para novo build, explicite comandos propostos e a tarefa que os disponibilizará.]
 
 ## Entrega e operação
 
