@@ -82,8 +82,8 @@ Código, build e configuração comprovam o estado atual. O PRD descreve o compo
 Use uma passagem independente quando uma interpretação diferente puder afetar contratos públicos, consistência de dados, concorrência ou vários módulos. A validação local cobre mudanças delimitadas com o mesmo critério de prontidão.
 
 - **Elephant** — o agente autor mantém o contexto da descoberta e registra as decisões nos artefatos.
-- **Goldfish** — um revisor em contexto novo, sem o histórico do autor, recebe apenas a etapa, as revisões das specs, as restrições e as fontes que afetam o escopo. Ele reconstrói o comportamento esperado e aponta ambiguidades ou obrigações sem cobertura.
-- **Reconciliação** — o autor confirma os achados nas fontes, corrige os documentos quando autorizado e revalida os critérios e dependências afetados. Consolida a passagem independente no mesmo `spec-review.md`.
+- **Goldfish** — um revisor em contexto novo, sem o histórico do autor, recebe um [prompt fixo](.agents/skills/validar-spec/references/goldfish-prompt.md) com a etapa, as fontes permitidas e as proibidas. Ele preenche uma matriz com uma linha por CA: comportamento entendido, verificação, implementação incorreta que passaria e leituras alternativas.
+- **Reconciliação** — antes de delegar, o autor registra a intenção de cada CA. Depois compara essa intenção com a reconstrução, classifica cada CA como concordância, lacuna da spec, erro do revisor ou intenção divergente, corrige os documentos quando autorizado e revalida os vínculos afetados. Consolida a passagem, a saída bruta e as métricas no mesmo `spec-review.md`.
 
 Peça a revisão com o caminho exato. Este é um pedido ao agente:
 
@@ -113,7 +113,7 @@ Carregue estas skills quando a atividade correspondente fizer parte do pedido ou
 ## Adote o kit em outro projeto
 
 1. Integre o [AGENTS.md](AGENTS.md) às instruções do repositório de destino. Preserve as convenções e instruções dos módulos.
-2. Copie as [regras](.agents/rules/) e [skills](.agents/skills/) que serão usadas. O guia do projeto indica quando carregar cada regra ou skill.
+2. Copie as [regras](.agents/rules/) e [skills](.agents/skills/) que serão usadas, e o [checker de rastreabilidade](scripts/check_traceability.py) se quiser a conferência mecânica. O guia do projeto indica quando carregar cada regra ou skill.
 3. Preencha `.agents/project/profile.md` com os módulos, versões, arquitetura, contratos e comandos confirmados no destino. Registre critérios locais de revisão independente se a equipe os adotar. [Modelo de perfil](.agents/project/profile.example.md)
 4. Comece por uma funcionalidade pequena e compare o resultado com o [exemplo](example/README.md) e os [cenários de avaliação](docs/sdd-validation.md).
 
@@ -123,10 +123,11 @@ Com Python 3.10 ou superior, execute na raiz:
 
 ```text
 python scripts/validate_structure.py
+python scripts/check_traceability.py
 python -m unittest discover -s scripts/tests -v
 ```
 
-Esses checks cobrem metadados das skills e links locais do kit. Para verificar a API, rode a suíte Maven do exemplo. Para avaliar o comportamento da LLM, compare achados válidos, falsos positivos, tempo e tokens totais usando os mesmos artefatos de entrada. [Roteiro de avaliação](docs/sdd-validation.md#comparação-entre-versões-do-kit)
+O primeiro check cobre metadados das skills e links locais do kit. O segundo percorre cada `tasks/prd-*` e confere a cadeia `RF/RNF → CA → verificação → tarefa → teste`: requisito sem CA, CA sem verificação ou fora do mapa, IDs soltos, dependências ausentes ou cíclicas, checkbox incoerente com o estado, verificação automatizada de tarefa concluída sem teste que cite o ID e matriz por CA incompleta no `spec-review.md`. Passe a pasta da funcionalidade e `--tests <dir>` quando os testes não estiverem em `<módulo>/src/test`. O checker prova que a cadeia está ligada, não que os critérios ou os testes são bons; essa parte cabe ao `validar-spec`. Para verificar a API, rode a suíte Maven do exemplo. Para avaliar o comportamento da LLM, compare achados válidos, falsos positivos, tempo e tokens totais usando os mesmos artefatos de entrada. [Roteiro de avaliação](docs/sdd-validation.md#comparação-entre-versões-do-kit)
 
 ## Licença
 

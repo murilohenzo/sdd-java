@@ -19,12 +19,14 @@ Leia esta regra ao criar, validar ou executar uma especificação. Ela concentra
 
 - `prd.md`: problema, usuários, escopo, requisitos funcionais (`RF-*`), não funcionais (`RNF-*`) e critérios observáveis (`CA-*`).
 - `blueprint.md`: contexto arquitetural e impacto da funcionalidade. Nasce com o PRD, cita o estado observado, identifica fronteiras afetadas, registra a matriz de trade-offs materiais e indica se cabe ADR. Referencia o blueprint macro quando houver.
-- `techspec.md`: desenho técnico, contratos, decisões locais, riscos e casos de verificação (`TU-*`, `TI-*`, `TC-*`, `E2E-*` ou `MAN-*`). Usa o blueprint e os ADRs aplicáveis como entradas. `MAN-*` identifica uma verificação manual reproduzível.
+- `techspec.md`: desenho técnico, contratos, decisões locais, riscos e casos de verificação (`TU-*`, `TI-*`, `TC-*`, `E2E-*`, `MAN-*` ou `ARQ-*`). Usa o blueprint e os ADRs aplicáveis como entradas. `MAN-*` identifica uma verificação manual reproduzível; `ARQ-*`, uma verificação arquitetural automatizada que protege um ADR ou perfil adotado. Cada caso nomeia uma implementação incorreta plausível que ele reprova; TechSpecs anteriores a essa convenção podem mantê-la implícita até a próxima revisão material.
 - **ADR (Architecture Decision Record)**: decisão arquitetural duradoura, motivo, consequências e condições de revisão. Use a convenção do projeto ou `docs/architecture/adr/NNNN-<slug>.md`. O blueprint e a TechSpec vinculam o registro aplicável.
 - `tasks.md`: índice, dependências e mapa de cobertura `RF/RNF → CA → verificação → tarefa`. É a fonte do estado global das tarefas.
 - `task_<n>.md`: escopo de uma entrega, subtarefas, referências e evidências de execução. Não copie a TechSpec.
 - `spec-review.md`, `codereview.md`, `qa.md`: resultados de validação de especificação, código e comportamento, respectivamente. Crie cada relatório quando sua etapa for executada.
 - `evidences/`: saídas necessárias para reproduzir uma conclusão, sem segredos. Não crie pasta vazia; screenshots são úteis apenas para fluxos visuais.
+
+Use os formatos reconhecidos pelo checker: `- **RF-01** —` e `- **CA-01 (RF-01)** —` no PRD, linhas de tabela `| TC-01 | CA-01 | ...` ou `**ARQ-01** —` na TechSpec, `- [ ] 1.0 — [Entrega](task_1.md) — estado: ...; depende de: ...` e `- RF-01 → CA-01 → TC-01 → 1.0` no plano, e `- Estado: ...` em cada tarefa. Testes automatizados citam o ID da verificação, conforme [a regra de testes](tests.md).
 
 Preserve IDs existentes e não os renumere por estética. Novos IDs devem ser únicos dentro da funcionalidade. Um requisito pode ter vários critérios e verificações; toda obrigação no escopo deve ser rastreada. Tarefas habilitadoras podem não verificar um CA diretamente, desde que indiquem qual entrega viabilizam.
 
@@ -40,9 +42,9 @@ PRD, TechSpec e plano usam os estados `rascunho`, `pronto` e `desatualizado`, al
 4. **Tarefa concluída:** implementação presente, critérios da entrega satisfeitos e verificações exigidas aprovadas com evidências. Mudanças apenas escritas ou testes bloqueados mantêm a tarefa aberta.
 5. **Funcionalidade validada:** todas as obrigações vigentes do PRD percorrem `RF/RNF → CA → verificação → tarefa → evidência` no código/configuração avaliados; tarefas do plano vigente concluídas, CA e checks exigidos atendidos, sem defeitos bloqueantes, specs coerentes e etapas exigidas sem veredito bloqueado ou reprovado. Não confunda conclusão de uma tarefa com aceite de toda a funcionalidade.
 
-Antes de implementar, verifique ambiguidades, contradições, cobertura e dependências. Use `validar-spec` para uma análise dedicada; o checklist pode ser feito na própria execução sem criar outro relatório obrigatório. Não existe certificação automática de prontidão por mera presença dos arquivos.
+Antes de implementar, verifique ambiguidades, contradições, cobertura e dependências. `scripts/check_traceability.py`, quando disponível, confere a parte mecânica da cadeia `RF/RNF → CA → verificação → tarefa → teste`, estados e dependências; sem erros nele, a cadeia está ligada, não necessariamente correta. Use `validar-spec` para a análise semântica dedicada; o checklist pode ser feito na própria execução sem criar outro relatório obrigatório. Não existe certificação automática de prontidão por mera presença dos arquivos.
 
-Quando solicitada ou autorizada por convenção local, a revisão independente do [validar-spec](../skills/validar-spec/SKILL.md) pode assumir a checagem de compreensão da especificação no escopo avaliado. Use uma passagem em contexto novo e consolide achados no mesmo relatório. Preserve a revisão de código e o QA do ciclo.
+Quando solicitada ou autorizada por convenção local, a revisão independente do [validar-spec](../skills/validar-spec/SKILL.md) pode assumir a checagem de compreensão da especificação no escopo avaliado. Use uma passagem em contexto novo, com prompt fixo, fontes permitidas explícitas e intenção do autor registrada antes da delegação, e consolide achados no mesmo relatório. Preserve a revisão de código e o QA do ciclo.
 
 Ao encerrar uma entrega SDD completa, reconcilie review e QA com o PRD e o plano. Confira referências sem origem, CA sem evidência atual e trabalho em aberto. Verifique também se mudanças materiais no desenho foram refletidas no blueprint e nas decisões vinculadas. Se houver obrigação pendente, corrija dentro do escopo autorizado, reabra a tarefa afetada ou acrescente uma entrega rastreável e repita as verificações pertinentes. Um pedido restrito a review ou QA registra a lacuna e o próximo passo.
 

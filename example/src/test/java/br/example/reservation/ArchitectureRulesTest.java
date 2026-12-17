@@ -8,11 +8,13 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.CompositeArchRule;
+import org.junit.jupiter.api.DisplayName;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.type;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
+@DisplayName("ARQ-01 — fronteiras hexagonais do ADR 0002")
 @AnalyzeClasses(packagesOf = ReservationApplication.class, importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureRulesTest {
 

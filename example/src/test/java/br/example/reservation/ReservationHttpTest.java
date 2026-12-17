@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,10 +24,8 @@ class ReservationHttpTest {
     private TestRestTemplate client;
 
     @Test
-    void exposesReservationReplayAndErrorsOverHttp() {
-        assertError(reserve("unknown", "OTHER-1", 1), HttpStatus.NOT_FOUND, "SKU_NOT_FOUND");
-        assertError(reserve("too-large", "DEMO-1", 11), HttpStatus.CONFLICT, "INSUFFICIENT_STOCK");
-
+    @DisplayName("TC-01 — CA-01 a CA-03: confirma, faz replay, rejeita reuso da chave e prova o saldo exato")
+    void confirmsReplaysAndRejectsKeyReuseOverHttp() {
         ResponseEntity<JsonNode> first = reserve("first", "DEMO-1", 6);
         assertThat(first.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         JsonNode original = first.getBody();
@@ -44,6 +43,18 @@ class ReservationHttpTest {
         ResponseEntity<JsonNode> last = reserve("remaining", "DEMO-1", 4);
         assertThat(last.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(last.getBody().path("quantity").asInt()).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("TC-03 — CA-04: SKU válido desconhecido responde 404 SKU_NOT_FOUND")
+    void unknownSkuIsNotFound() {
+        assertError(reserve("unknown", "OTHER-1", 1), HttpStatus.NOT_FOUND, "SKU_NOT_FOUND");
+    }
+
+    @Test
+    @DisplayName("TC-04 — CA-04: quantidade acima de todo o saldo responde 409 INSUFFICIENT_STOCK")
+    void quantityAboveStockIsRejected() {
+        assertError(reserve("too-large", "DEMO-1", 11), HttpStatus.CONFLICT, "INSUFFICIENT_STOCK");
     }
 
     private ResponseEntity<JsonNode> reserve(String key, String sku, int quantity) {

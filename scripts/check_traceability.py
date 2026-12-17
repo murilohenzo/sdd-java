@@ -1,0 +1,379 @@
+"""Check SDD traceability: RF/RNF -> CA -> verification -> task -> test.
+
+Uses only the standard library. It checks the mechanical part of the chain so
+that semantic review (ambiguity, oracle strength, design coherence) can focus
+on meaning. It does not judge whether a criterion or a test is good enough.
+
+Recognized formats (see .agents/rules/spec-driven-development.md):
+
+- prd.md: ``- **RF-01** — ...`` and ``- **CA-01 (RF-01)** — Dado ...``.
+- techspec.md: table rows ``| TC-01 | CA-01, CA-02 | ... |`` or a line
+  starting with ``**ARQ-01** —``. Prefixes: TU, TI, TC, E2E, MAN, ARQ.
+- tasks.md: ``- [ ] 1.0 — [Entrega](task_1.md) — estado: pendente; depende de: nenhuma.``
+  and coverage lines ``- RF-01 → CA-01 → TC-01 / TU-01 → 1.0.``
+- task_<n>.md: ``- Estado: concluida`` (``:`` or ``—``).
+- tests: an automated verification of a completed task must have its ID in a
+  test source, e.g. ``@DisplayName("TC-01 — ...")`` or ``@Tag("TC-01")``.
+- spec-review.md: when a ``## Matriz por CA`` section exists, it must list
+  every current CA unless the report declares ``Escopo: parcial``.
+"""
+
+import argparse
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+REQ = r"RN?F-\d+"
+CA = r"CA-\d+"
+VERIFICATION = r"(?:TU|TI|TC|E2E|MAN|ARQ)-\d+"
+AUTOMATED = ("TU-", "TI-", "TC-", "E2E-", "ARQ-")
+STATES = ("pendente", "em_andamento", "bloqueada", "concluida")
+TASK_ID = r"(?<![\w.])\d+\.\d+(?![\d])"
+SKIP_DIRS = {".git", "target", "build", "node_modules", ".gradle", ".idea"}
+TEST_SUFFIXES = {".java", ".kt", ".groovy", ".scala"}
+
+REQ_DEF = re.compile(rf"^\s*[-*]\s+\**({REQ})\b\**\s*(?:—|–|:|-\s)")
+CA_DEF = re.compile(rf"^\s*[-*]\s+\**({CA})\b")
+CA_REFS_PAREN = re.compile(rf"^\s*[-*]\s+\**{CA}\**\s*\(([^)]*)\)")
+CA_REFS_DASH = re.compile(rf"^\s*[-*]\s+\**{CA}\**\s*(?:—|–|-)\s*((?:\**{REQ}\**[\s,/e]*)+)")
+VER_ROW = re.compile(rf"^\s*\|\s*\**({VERIFICATION})\**\s*\|([^|]*)\|")
+VER_LINE = re.compile(rf"^\s*(?:[-*]\s+)?\*\*({VERIFICATION})\*\*\s*(?:—|–|:)")
+VER_LEGACY = re.compile(rf"^\s*[-*]\s+ID:\s*\**({VERIFICATION})\b")
+LEGACY_CRITERIA = re.compile(r"^\s*[-*]\s+Crit[ée]rios:", re.I)
+TASK_LINE = re.compile(r"^\s*[-*]\s+\[( |x|X)\]\s+(\d+\.\d+)\b(.*)$")
+STATE_FIELD = re.compile(r"^\s*[-*]\s+Estado\s*(?:—|–|:|-)\s*\**([\w]+)", re.I)
+MATRIX_HEADING = re.compile(r"^#{2,}\s+Matriz por CA\b", re.I)
+
+
+@dataclass
+class Report:
+    feature: str
+    errors: list = field(default_factory=list)
+    warnings: list = field(default_factory=list)
+
+    def error(self, where, message):
+        self.errors.append(f"{where}: {message}")
+
+    def warn(self, where, message):
+        self.warnings.append(f"{where}: {message}")
+
+
+def lines_of(path):
+    return path.read_text(encoding="utf-8-sig").splitlines()
+
+
+def ids(pattern, text):
+    return re.findall(pattern, text)
+
+
+def parse_prd(path, report):
+    requirements, criteria = {}, {}
+    for number, line in enumerate(lines_of(path), 1):
+        where = f"{path.name}:{number}"
+        match = REQ_DEF.match(line)
+        if match:
+            key = match.group(1)
+            if key in requirements:
+                report.error(where, f"{key} definido mais de uma vez (linha {requirements[key]})")
+            requirements.setdefault(key, number)
+            continue
+        match = CA_DEF.match(line)
+        if match:
+            key = match.group(1)
+            if key in criteria:
+                report.error(where, f"{key} definido mais de uma vez (linha {criteria[key][0]})")
+                continue
+            refs = CA_REFS_PAREN.match(line) or CA_REFS_DASH.match(line)
+            criteria[key] = (number, ids(REQ, refs.group(1)) if refs else [])
+    return requirements, criteria
+
+
+def parse_techspec(path, report):
+    verifications = {}
+    pending_legacy = None
+    for number, line in enumerate(lines_of(path), 1):
+        where = f"{path.name}:{number}"
+        if pending_legacy and LEGACY_CRITERIA.match(line):
+            verifications[pending_legacy] = (verifications[pending_legacy][0], ids(CA, line))
+            pending_legacy = None
+            continue
+        key, refs = None, []
+        row = VER_ROW.match(line)
+        if row:
+            key, refs = row.group(1), ids(CA, row.group(2))
+        else:
+            single = VER_LINE.match(line)
+            legacy = VER_LEGACY.match(line)
+            if single:
+                key, refs = single.group(1), ids(CA, line)
+            elif legacy:
+                key, pending_legacy = legacy.group(1), legacy.group(1)
+        if key is None:
+            continue
+        if key in verifications:
+            report.error(where, f"{key} definido mais de uma vez (linha {verifications[key][0]})")
+            continue
+        verifications[key] = (number, refs)
+    return verifications
+
+
+def parse_tasks_index(path, report):
+    tasks, coverage = {}, []
+    for number, line in enumerate(lines_of(path), 1):
+        where = f"{path.name}:{number}"
+        task = TASK_LINE.match(line)
+        if task:
+            checked, key, rest = task.group(1).lower() == "x", task.group(2), task.group(3)
+            if key in tasks:
+                report.error(where, f"tarefa {key} listada mais de uma vez")
+                continue
+            states = [state for state in STATES if re.search(rf"\b{state}\b", rest)]
+            dependencies = []
+            depends = re.search(r"depende de:?\s*(.*)$", rest, re.I)
+            if depends:
+                dependencies = re.findall(TASK_ID, depends.group(1))
+            link = re.search(r"\((task_[\w-]+\.md)\)", rest)
+            tasks[key] = {
+                "line": number, "checked": checked, "states": states,
+                "dependencies": dependencies, "file": link.group(1) if link else None,
+            }
+            continue
+        if "→" in line:
+            segments = line.split("→")
+            coverage.append({
+                "line": number,
+                "requirements": ids(REQ, line),
+                "criteria": ids(CA, line),
+                "verifications": ids(VERIFICATION, line),
+                "tasks": re.findall(TASK_ID, segments[-1]),
+            })
+    return tasks, coverage
+
+
+def find_cycle(tasks):
+    state = {}
+
+    def visit(node, trail):
+        state[node] = "visiting"
+        for dependency in tasks[node]["dependencies"]:
+            if dependency not in tasks:
+                continue
+            if state.get(dependency) == "visiting":
+                return trail + [node, dependency]
+            if dependency not in state:
+                cycle = visit(dependency, trail + [node])
+                if cycle:
+                    return cycle
+        state[node] = "done"
+        return None
+
+    for node in tasks:
+        if node not in state:
+            cycle = visit(node, [])
+            if cycle:
+                start = cycle.index(cycle[-1])
+                return cycle[start:]
+    return None
+
+
+def test_index(directories):
+    found = {}
+    for directory in directories:
+        for path in sorted(directory.rglob("*")):
+            if path.suffix not in TEST_SUFFIXES or SKIP_DIRS & set(path.parts):
+                continue
+            for key in set(ids(VERIFICATION, path.read_text(encoding="utf-8", errors="replace"))):
+                found.setdefault(key, []).append(path)
+    return found
+
+
+def default_test_dirs(feature):
+    module = feature.parent.parent
+    candidate = module / "src" / "test"
+    return [candidate] if candidate.is_dir() else []
+
+
+def check_feature(feature, root, test_dirs=None):
+    report = Report(feature.relative_to(root).as_posix() if feature.is_relative_to(root) else str(feature))
+    prd_path, spec_path, index_path = feature / "prd.md", feature / "techspec.md", feature / "tasks.md"
+    if not prd_path.is_file():
+        report.error("prd.md", "arquivo ausente")
+        return report
+    requirements, criteria = parse_prd(prd_path, report)
+    if not criteria:
+        report.error("prd.md", "nenhum CA reconhecido; use '- **CA-01 (RF-01)** — Dado ...'")
+    covered = {req for _, refs in criteria.values() for req in refs}
+    for key, line in requirements.items():
+        if key not in covered:
+            report.error(f"prd.md:{line}", f"{key} sem critério de aceite")
+    for key, (line, refs) in criteria.items():
+        if not refs:
+            report.error(f"prd.md:{line}", f"{key} não indica RF/RNF de origem")
+        for ref in refs:
+            if ref not in requirements:
+                report.error(f"prd.md:{line}", f"{key} referencia {ref}, que não está definido")
+
+    if not spec_path.is_file():
+        report.warn("techspec.md", "ausente; rastreabilidade conferida até o PRD")
+        return report
+    verifications = parse_techspec(spec_path, report)
+    verified = {ca for _, refs in verifications.values() for ca in refs}
+    for key, (line, _) in criteria.items():
+        if key not in verified:
+            report.error(f"prd.md:{line}", f"{key} sem verificação na TechSpec")
+    for key, (line, refs) in verifications.items():
+        if not refs and not key.startswith("ARQ-"):
+            report.error(f"techspec.md:{line}", f"{key} não indica o CA verificado")
+        for ref in refs:
+            if ref not in criteria:
+                report.error(f"techspec.md:{line}", f"{key} referencia {ref}, que não existe no PRD")
+
+    if not index_path.is_file():
+        report.warn("tasks.md", "ausente; rastreabilidade conferida até a TechSpec")
+        return report
+    tasks, coverage = parse_tasks_index(index_path, report)
+    if not tasks:
+        report.error("tasks.md", "nenhuma tarefa reconhecida; use '- [ ] 1.0 — [Entrega](task_1.md) — ...'")
+    if not coverage:
+        report.error("tasks.md", "mapa de cobertura ausente; use '- RF-01 → CA-01 → TC-01 → 1.0'")
+
+    task_states = {}
+    for key, task in tasks.items():
+        where = f"tasks.md:{task['line']}"
+        if len(task["states"]) != 1:
+            report.error(where, f"tarefa {key} precisa de exatamente um estado entre {', '.join(STATES)}")
+            continue
+        state = task["states"][0]
+        task_states[key] = state
+        if task["checked"] != (state == "concluida"):
+            report.error(where, f"tarefa {key}: checkbox incoerente com o estado '{state}'")
+        for dependency in task["dependencies"]:
+            if dependency not in tasks:
+                report.error(where, f"tarefa {key} depende de {dependency}, que não existe")
+            elif state == "concluida" and tasks[dependency]["states"] != ["concluida"]:
+                report.error(where, f"tarefa {key} concluida com dependência {dependency} aberta")
+        if not task["file"]:
+            report.error(where, f"tarefa {key} sem link para task_<n>.md")
+            continue
+        task_file = feature / task["file"]
+        if not task_file.is_file():
+            report.error(where, f"tarefa {key}: {task['file']} não existe")
+            continue
+        file_state = next((m.group(1).lower() for m in map(STATE_FIELD.match, lines_of(task_file)) if m), None)
+        if file_state != state:
+            report.error(task["file"], f"estado '{file_state}' difere do índice ('{state}')")
+    cycle = find_cycle(tasks)
+    if cycle:
+        report.error("tasks.md", "ciclo de dependências: " + " → ".join(cycle))
+
+    verification_tasks = {}
+    mapped_criteria = set()
+    for entry in coverage:
+        where = f"tasks.md:{entry['line']}"
+        mapped_criteria.update(entry["criteria"])
+        for ref in entry["requirements"]:
+            if ref not in requirements:
+                report.error(where, f"{ref} não existe no PRD")
+        for ref in entry["criteria"]:
+            if ref not in criteria:
+                report.error(where, f"{ref} não existe no PRD")
+        for ref in entry["verifications"]:
+            if ref not in verifications:
+                report.error(where, f"{ref} não existe na TechSpec")
+            verification_tasks.setdefault(ref, set()).update(entry["tasks"])
+        if entry["criteria"] and not entry["tasks"]:
+            report.error(where, "linha do mapa sem tarefa responsável no último segmento")
+        for ref in entry["tasks"]:
+            if ref not in tasks:
+                report.error(where, f"tarefa {ref} não existe no índice")
+    for key, task in tasks.items():
+        if task["file"] and (feature / task["file"]).is_file():
+            text = (feature / task["file"]).read_text(encoding="utf-8-sig")
+            for ref in set(ids(VERIFICATION, text)):
+                if ref in verifications:
+                    verification_tasks.setdefault(ref, set()).add(key)
+    for key, (line, _) in criteria.items():
+        if key not in mapped_criteria:
+            report.error(f"prd.md:{line}", f"{key} ausente do mapa de cobertura de tasks.md")
+    for key, (line, _) in verifications.items():
+        if not verification_tasks.get(key):
+            report.error(f"techspec.md:{line}", f"{key} sem tarefa responsável")
+
+    done = {key for key, state in task_states.items() if state == "concluida"}
+    pending_tests = sorted(
+        key for key, owners in verification_tasks.items()
+        if key.startswith(AUTOMATED) and key in verifications and owners & done
+    )
+    directories = test_dirs if test_dirs is not None else default_test_dirs(feature)
+    if pending_tests and not directories:
+        report.warn("testes", "diretório de testes não encontrado; use --tests para conferir verificação → teste")
+    elif directories:
+        found = test_index(directories)
+        for key in pending_tests:
+            if key not in found:
+                report.error(f"techspec.md:{verifications[key][0]}",
+                             f"{key} pertence a tarefa concluida, mas nenhum teste cita o ID")
+        for key, paths in sorted(found.items()):
+            if key not in verifications:
+                where = paths[0].relative_to(root).as_posix() if paths[0].is_relative_to(root) else str(paths[0])
+                report.error(where, f"teste cita {key}, que não existe na TechSpec desta funcionalidade")
+
+    check_review(feature / "spec-review.md", criteria, report)
+    return report
+
+
+def check_review(path, criteria, report):
+    if not path.is_file():
+        return
+    text = lines_of(path)
+    start = next((i for i, line in enumerate(text) if MATRIX_HEADING.match(line)), None)
+    if start is None:
+        if any(re.search(r"Elephant-Goldfish", line) for line in text[:12]):
+            report.warn("spec-review.md", "revisão Elephant-Goldfish sem 'Matriz por CA' (formato anterior)")
+        return
+    end = next((i for i in range(start + 1, len(text)) if re.match(r"^#{1,2}\s", text[i])), len(text))
+    listed = set(ids(CA, "\n".join(text[start:end])))
+    partial = any(re.search(r"Escopo\s*(?:—|:|-)\s*\**parcial", line, re.I) for line in text)
+    for key in sorted(set(criteria) - listed):
+        message = f"Matriz por CA não cobre {key}"
+        (report.warn if partial else report.error)(f"spec-review.md:{start + 1}", message)
+    for key in sorted(listed - set(criteria)):
+        report.error(f"spec-review.md:{start + 1}", f"Matriz por CA cita {key}, que não existe no PRD")
+
+
+def discover(root):
+    found = []
+    for path in sorted(root.rglob("prd-*")):
+        if path.is_dir() and path.parent.name == "tasks" and not SKIP_DIRS & set(path.relative_to(root).parts):
+            found.append(path)
+    return found
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("features", nargs="*", type=Path, help="pastas tasks/prd-<slug>; padrão: todas sob --root")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--tests", type=Path, action="append",
+                        help="diretório de testes (repetível); padrão: <módulo>/src/test da funcionalidade")
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    features = [path.resolve() for path in args.features] or discover(root)
+    if not features:
+        print("Nenhuma funcionalidade tasks/prd-* encontrada.")
+        return 0
+    tests = [path.resolve() for path in args.tests] if args.tests else None
+    total_errors = 0
+    for feature in features:
+        report = check_feature(feature, root, tests)
+        for error in report.errors:
+            print(f"ERRO {report.feature}/{error}")
+        for warning in report.warnings:
+            print(f"AVISO {report.feature}/{warning}")
+        print(f"{report.feature}: {len(report.errors)} erro(s), {len(report.warnings)} aviso(s).")
+        total_errors += len(report.errors)
+    return 1 if total_errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
