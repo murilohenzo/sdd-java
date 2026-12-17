@@ -13,7 +13,10 @@ Recognized formats (see .agents/rules/spec-driven-development.md):
   and coverage lines ``- RF-01 → CA-01 → TC-01 / TU-01 → 1.0.``
 - task_<n>.md: ``- Estado: concluida`` (``:`` or ``—``).
 - tests: an automated verification of a completed task must have its ID in a
-  test source, e.g. ``@DisplayName("TC-01 — ...")`` or ``@Tag("TC-01")``.
+  test source, qualified by the feature slug (folder name without ``prd-``), e.g.
+  ``@DisplayName("reserva-estoque/TC-01 — ...")`` or ``@Tag("reserva-estoque/TC-01")``.
+  IDs are unique only inside a feature, so a bare ``TC-01`` is accepted only
+  while no sibling ``prd-*`` folder has a TechSpec.
 - spec-review.md: when a ``## Matriz por CA`` section exists, it must list
   every current CA unless the report declares ``Escopo: parcial``.
 """
@@ -29,6 +32,9 @@ CA = r"CA-\d+"
 VERIFICATION = r"(?:TU|TI|TC|E2E|MAN|ARQ)-\d+"
 AUTOMATED = ("TU-", "TI-", "TC-", "E2E-", "ARQ-")
 STATES = ("pendente", "em_andamento", "bloqueada", "concluida")
+CITATION = re.compile(
+    rf"(?:(?<![\w.-])(?!(?:{REQ}|{CA}|{VERIFICATION})/)(\w[\w.-]*)/)?(?<![A-Za-z0-9])({VERIFICATION})(?!\d)"
+)
 TASK_ID = r"(?<![\w.])\d+\.\d+(?![\d])"
 SKIP_DIRS = {".git", "target", "build", "node_modules", ".gradle", ".idea"}
 TEST_SUFFIXES = {".java", ".kt", ".groovy", ".scala"}
@@ -177,14 +183,21 @@ def find_cycle(tasks):
     return None
 
 
+def slug_of(feature):
+    return feature.name.removeprefix("prd-")
+
+
 def test_index(directories):
+    """Map (slug or None, verification ID) to the test sources that cite it."""
     found = {}
     for directory in directories:
         for path in sorted(directory.rglob("*")):
             if path.suffix not in TEST_SUFFIXES or SKIP_DIRS & set(path.parts):
                 continue
-            for key in set(ids(VERIFICATION, path.read_text(encoding="utf-8", errors="replace"))):
-                found.setdefault(key, []).append(path)
+            for match in CITATION.finditer(path.read_text(encoding="utf-8", errors="replace")):
+                paths = found.setdefault((match.group(1), match.group(2)), [])
+                if path not in paths:
+                    paths.append(path)
     return found
 
 
@@ -309,18 +322,39 @@ def check_feature(feature, root, test_dirs=None):
     if pending_tests and not directories:
         report.warn("testes", "diretório de testes não encontrado; use --tests para conferir verificação → teste")
     elif directories:
-        found = test_index(directories)
-        for key in pending_tests:
-            if key not in found:
-                report.error(f"techspec.md:{verifications[key][0]}",
-                             f"{key} pertence a tarefa concluida, mas nenhum teste cita o ID")
-        for key, paths in sorted(found.items()):
-            if key not in verifications:
-                where = paths[0].relative_to(root).as_posix() if paths[0].is_relative_to(root) else str(paths[0])
-                report.error(where, f"teste cita {key}, que não existe na TechSpec desta funcionalidade")
+        check_tests(feature, root, test_index(directories), verifications, pending_tests, report)
 
     check_review(feature / "spec-review.md", criteria, report)
     return report
+
+
+def check_tests(feature, root, found, verifications, pending_tests, report):
+    slug = slug_of(feature)
+    siblings = [path for path in feature.parent.glob("prd-*") if path != feature]
+    shared = any((path / "techspec.md").is_file() for path in siblings)
+    known = {slug_of(path) for path in [feature, *siblings, *discover(root)]}
+
+    def where(path):
+        return path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+
+    cited, unqualified = set(), {}
+    for (owner, key), paths in sorted(found.items(), key=lambda item: (item[0][0] or "", item[0][1])):
+        if owner is None and shared:
+            for path in paths:
+                unqualified.setdefault(path, []).append(key)
+        elif owner in (None, slug):
+            cited.add(key)
+            if key not in verifications:
+                report.error(where(paths[0]), f"teste cita {key}, que não existe na TechSpec desta funcionalidade")
+        elif owner not in known:
+            report.error(where(paths[0]), f"teste cita {owner}/{key}, mas não há funcionalidade prd-{owner}")
+    for path, keys in sorted(unqualified.items()):
+        report.error(where(path), f"teste cita {', '.join(keys)} sem a funcionalidade, e há mais de uma; "
+                                  f"use '<slug>/{keys[0]}'")
+    for key in pending_tests:
+        if key not in cited:
+            report.error(f"techspec.md:{verifications[key][0]}",
+                         f"{key} pertence a tarefa concluida, mas nenhum teste cita o ID; use '{slug}/{key}'")
 
 
 def check_review(path, criteria, report):

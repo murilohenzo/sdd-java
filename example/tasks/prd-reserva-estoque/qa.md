@@ -42,4 +42,6 @@ Mudança avaliada — os testes passaram a citar os IDs das verificações em `@
 - `python scripts/check_traceability.py` na raiz — **PASSOU** · zero erros; um aviso porque o [relatório do piloto](spec-review.md) usa o formato anterior, sem matriz por CA.
 - MAN-01 — **NÃO EXECUTADO** nesta revalidação; o resultado acima continua válido porque o código de produção e o empacotamento não mudaram.
 
+Na mesma data, os testes passaram a citar `reserva-estoque/<ID>`, para não servirem de evidência a outra funcionalidade do módulo. Só os nomes de exibição mudaram; `mvn -B -ntp verify` com Java 21.0.12 repetiu `BUILD SUCCESS` com 34 testes, e o checker manteve zero erros e um aviso.
+
 O veredito **APROVADO** se mantém para o PRD 2 e a TechSpec 3.

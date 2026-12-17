@@ -26,7 +26,7 @@ Leia esta regra ao criar, validar ou executar uma especificação. Ela concentra
 - `spec-review.md`, `codereview.md`, `qa.md`: resultados de validação de especificação, código e comportamento, respectivamente. Crie cada relatório quando sua etapa for executada.
 - `evidences/`: saídas necessárias para reproduzir uma conclusão, sem segredos. Não crie pasta vazia; screenshots são úteis apenas para fluxos visuais.
 
-Use os formatos reconhecidos pelo checker: `- **RF-01** —` e `- **CA-01 (RF-01)** —` no PRD, linhas de tabela `| TC-01 | CA-01 | ...` ou `**ARQ-01** —` na TechSpec, `- [ ] 1.0 — [Entrega](task_1.md) — estado: ...; depende de: ...` e `- RF-01 → CA-01 → TC-01 → 1.0` no plano, e `- Estado: ...` em cada tarefa. Testes automatizados citam o ID da verificação, conforme [a regra de testes](tests.md).
+Use os formatos reconhecidos pelo checker: `- **RF-01** —` e `- **CA-01 (RF-01)** —` no PRD, linhas de tabela `| TC-01 | CA-01 | ...` ou `**ARQ-01** —` na TechSpec, `- [ ] 1.0 — [Entrega](task_1.md) — estado: ...; depende de: ...` e `- RF-01 → CA-01 → TC-01 → 1.0` no plano, e `- Estado: ...` em cada tarefa. Testes automatizados citam `<slug>/<ID>` da verificação, como `reserva-estoque/TC-01`, conforme [a regra de testes](tests.md).
 
 Preserve IDs existentes e não os renumere por estética. Novos IDs devem ser únicos dentro da funcionalidade. Um requisito pode ter vários critérios e verificações; toda obrigação no escopo deve ser rastreada. Tarefas habilitadoras podem não verificar um CA diretamente, desde que indiquem qual entrega viabilizam.
 
