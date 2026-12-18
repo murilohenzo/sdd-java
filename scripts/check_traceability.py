@@ -84,9 +84,10 @@ def ids(pattern, text):
     return re.findall(pattern, text)
 
 
-def parse_prd(path, report):
+def parse_prd(path, report, until=None):
+    """Read RF/RNF and CA definitions, ignoring lines after `until`."""
     requirements, criteria = {}, {}
-    for number, line in enumerate(lines_of(path), 1):
+    for number, line in enumerate(lines_of(path)[:until], 1):
         where = f"{path.name}:{number}"
         match = REQ_DEF.match(line)
         if match:
@@ -339,7 +340,8 @@ def check_light(feature, root, test_dirs, report):
     if not reason or reason.startswith("["):
         report.error("spec.md", "falta o motivo da escolha; use '- Caminho leve: <motivo>'")
 
-    requirements, criteria = parse_prd(path, report)
+    start = next((i for i, line in enumerate(text) if RESULT_HEADING.match(line)), len(text))
+    requirements, criteria = parse_prd(path, report, until=start)
     for key, line in requirements.items():
         report.warn(f"spec.md:{line}", f"{key} não é conferido no caminho leve; escreva a obrigação como CA")
     if not criteria:
@@ -350,7 +352,6 @@ def check_light(feature, root, test_dirs, report):
     deliveries, _ = parse_tasks_index(path, report)
     if not deliveries:
         report.error("spec.md", "nenhuma entrega reconhecida; use '- [ ] 1.0 — Entrega: TC-01'")
-    start = next((i for i, line in enumerate(text) if RESULT_HEADING.match(line)), len(text))
     end = next((i for i in range(start + 1, len(text)) if re.match(r"^#{1,2}\s", text[i])), len(text))
     results = {}
     for number in range(start, end):

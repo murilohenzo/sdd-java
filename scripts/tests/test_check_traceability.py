@@ -267,6 +267,10 @@ class LightPathTest(unittest.TestCase):
         self.spec(LIGHT.replace("só o adaptador HTTP muda.", "[motivo]"))
         self.assertOnlyError("falta o motivo da escolha")
 
+    def test_result_may_record_acceptance_per_ca(self):
+        self.spec(LIGHT + "- CA-01 — PASSOU · aceite observado na API\n")
+        self.assertEqual([], self.report().errors)
+
     def test_light_and_full_paths_do_not_mix(self):
         (self.feature / "prd.md").write_text(PRD, encoding="utf-8")
         self.assertOnlyError("caminho leve misturado com prd.md")

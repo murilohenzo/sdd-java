@@ -5,6 +5,7 @@ import br.example.reservation.core.application.ReserveStockService;
 import br.example.reservation.core.application.port.inbound.ReserveStock;
 import br.example.reservation.core.application.port.outbound.ReservationStore;
 import br.example.reservation.core.domain.ReservationLedger;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -12,8 +13,8 @@ import org.springframework.context.annotation.Configuration;
 class ReservationConfiguration {
 
     @Bean
-    ReservationStore reservationStore() {
-        return new InMemoryReservationStore(new ReservationLedger("DEMO-1", 10));
+    ReservationStore reservationStore(@Value("${reservation.initial-stock:10}") int initialStock) {
+        return new InMemoryReservationStore(new ReservationLedger("DEMO-1", initialStock));
     }
 
     @Bean

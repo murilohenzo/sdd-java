@@ -18,7 +18,7 @@ No fluxo SDD, use `techspec.md`, `tasks.md` e os CA relevantes do `prd.md`. No c
 3. Confira tarefas marcadas completas contra implementação, testes e evidências. Relacione cada achado a arquivo/linha, cenário, impacto e regra/CA/decisão pertinente.
 4. Execute checks obrigatórios e testes relevantes usando o projeto. Evidências anteriores só valem se ainda corresponderem ao código/configuração revisados.
 5. Se o pedido incluir correções, corrija dentro do escopo e revalide os caminhos afetados. Pedido restrito a revisão produz achados. Mudança material de escopo ou requisito segue a regra SDD.
-6. Salve `codereview.md` na pasta da funcionalidade; numa revisão avulsa, use o destino pedido ou entregue o relatório na resposta.
+6. Salve `codereview.md` na pasta da funcionalidade; no caminho leve, registre em “Resultado” do `spec.md`; numa revisão avulsa, use o destino pedido ou entregue o relatório na resposta.
 7. Defina veredito: `APROVADO` se checks e aderência exigidos passaram; `APROVADO COM RESSALVAS` somente para melhorias não bloqueantes com checks aprovados; `REPROVADO` para defeito bloqueante confirmado; `BLOQUEADO` se faltar evidência obrigatória sem defeito bloqueante já comprovado.
 8. Encerre recursos próprios conforme a regra de execução.
 

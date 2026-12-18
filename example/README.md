@@ -1,6 +1,6 @@
 # Exemplo SDD — API de reserva de estoque
 
-Componente fictício greenfield com Java 21, Maven e Spring Boot MVC. O estoque começa com dez unidades de `DEMO-1`. A API confirma a reserva e devolve a mesma confirmação quando recebe a mesma chave, o mesmo SKU e a mesma quantidade. O estado pertence a um único processo, que escuta em loopback. Reiniciar restaura o estoque e descarta as chaves.
+Componente fictício greenfield com Java 21, Maven e Spring Boot MVC. O estoque começa com dez unidades de `DEMO-1`, ou com o valor de `reservation.initial-stock`. A API confirma a reserva e devolve a mesma confirmação quando recebe a mesma chave, o mesmo SKU e a mesma quantidade. O estado pertence a um único processo, que escuta em loopback. Reiniciar restaura o estoque e descarta as chaves.
 
 Use este exemplo para acompanhar a cadeia **requisito → verificação → tarefa → evidência**, ver o que a revisão independente encontrou antes do código e reproduzir o comportamento implementado.
 
@@ -18,6 +18,8 @@ Na raiz do repositório, com Java 21 e Maven no PATH:
 mvn -f example/pom.xml -B -ntp verify
 java -jar example/target/stock-reservation-0.1.0-SNAPSHOT.jar
 ```
+
+Para outro saldo inicial, acrescente `--reservation.initial-stock=<n>` ao `java -jar`. Um valor negativo ou não inteiro impede a inicialização. [Spec](tasks/prd-estoque-inicial-configuravel/spec.md)
 
 Em outro PowerShell, envie a mesma requisição duas vezes:
 
