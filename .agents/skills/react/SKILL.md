@@ -1,6 +1,6 @@
 ---
 name: react
-description: Padrões para implementar, revisar e refatorar código React com TypeScript, incluindo componentes, props, hooks, efeitos, memoização, integração com backend, formulários, segurança, acessibilidade, estilização, testes e conferência no navegador. Use ao criar ou alterar componentes e hooks, revisar estado e efeitos ou avaliar a qualidade de uma interface React.
+description: Padrões para implementar, revisar e refatorar código React com TypeScript, incluindo componentes, props, hooks, efeitos, memoização, integração com backend, formulários, segurança, acessibilidade, design visual e UX, estilização, testes e conferência no navegador. Use ao criar ou alterar componentes e hooks, revisar estado e efeitos, desenhar ou redesenhar uma tela ou avaliar a qualidade de uma interface React.
 ---
 
 # React
@@ -26,6 +26,7 @@ Carregue as referências somente quando necessário:
 - [Hooks, efeitos e memoização](references/examples/hooks-effects.md)
 - [Acesso ao backend](references/examples/backend.md)
 - [Acessibilidade](references/examples/accessibility.md)
+- [Design visual e UX](references/ui-design.md), ao criar ou redesenhar uma tela
 - [Estilização](references/examples/styling.md)
 - [Testes](references/examples/testing.md)
 - [10 boas práticas adicionais de React](references/react-best-practices.md)
@@ -95,6 +96,17 @@ Consulte os [exemplos de acesso ao backend](references/examples/backend.md).
 
 Consulte os [exemplos de acessibilidade](references/examples/accessibility.md).
 
+## Design visual e UX
+
+O design system e as telas existentes do projeto vêm primeiro. Para o que eles não definem, siga a [referência de design visual e UX](references/ui-design.md):
+
+- cores nomeadas pelo papel, e nunca só a cor para dar significado;
+- poucos tamanhos de texto e espaços tirados de uma escala, com destaque para o dado que a pessoa veio buscar;
+- título no início da página, ação principal junto dele ou da tarefa e uma ação primária por região;
+- carregamento, vazio, sem resultado e erro desenhados junto com o caminho feliz;
+- ação destrutiva separada, com desfazer ou confirmação que diga o que será perdido;
+- conteúdo reorganizado em telas estreitas, sem perder informação nem ação.
+
 ## Estilização
 
 - Use a solução de estilo adotada pelo projeto e os tokens do design system, quando existirem.
@@ -119,6 +131,7 @@ O jsdom não calcula layout: um teste de componente aprovado não prova que a te
 
 - as larguras suportadas pelo projeto; se não houver definição, use uma de celular (360 px) e uma de desktop (1280 px) e registre a premissa;
 - ausência de rolagem lateral, texto cortado, sobreposição e controle espremido;
+- contraste, área de toque e hierarquia visual, com os mínimos da [referência de design](references/ui-design.md#conferência);
 - a jornada só por teclado, com foco visível, foco inicial e retorno do foco ao fechar diálogos e menus;
 - carregamento, vazio e erro com textos longos e dados reais do contrato;
 - console sem erros e rede sem chamadas inesperadas.
