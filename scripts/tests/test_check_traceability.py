@@ -203,6 +203,81 @@ class TraceabilityTest(unittest.TestCase):
         self.assertIn("RF-03 sem critério de aceite", output.getvalue())
 
 
+class TestDiscoveryTest(unittest.TestCase):
+    """Where the checker looks for tests in Java, JavaScript and mixed repositories."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "build"  # a parent named like a skipped folder must not matter
+        self.feature = self.root / "tasks" / "prd-reserva"
+        for name, text in {"prd.md": PRD, "techspec.md": TECHSPEC, "tasks.md": TASKS,
+                           "task_1.md": "- Estado: concluida\n- ARQ-01\n", "task_2.md": "- Estado: pendente\n"}.items():
+            self.write(f"tasks/prd-reserva/{name}", text)
+
+    def write(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def report(self, tests=None):
+        return checker.check_feature(self.feature, self.root, tests)
+
+    def assertMissing(self, *keys):
+        errors = self.report().errors
+        self.assertEqual(len(keys), len(errors), errors)
+        for key in keys:
+            self.assertTrue(any(error.startswith("techspec.md") and f"{key} pertence" in error for error in errors), errors)
+
+    def test_chain_may_span_backend_and_frontend_modules(self):
+        self.write("server/src/test/java/ArchTest.java", '@Tag("reserva/ARQ-01") class A {}')
+        self.write("web/package.json", "{}")
+        self.assertMissing("TU-01")
+        self.write("web/src/Reserve.test.tsx", "describe('reserva/TU-01 — CA-01: reserva', () => {});")
+        self.assertEqual([], self.report().errors)
+
+    def test_frontend_test_names(self):
+        self.write("web/package.json", "{}")
+        for name in ("src/a.test.ts", "src/a.spec.jsx", "e2e/a.spec.mts", "src/__tests__/a.tsx"):
+            with self.subTest(name):
+                self.write(f"web/{name}", "it('reserva/TU-01, reserva/ARQ-01', () => {});")
+                self.assertEqual([], self.report().errors)
+                (self.root / "web" / name).unlink()
+
+    def test_production_code_is_not_evidence(self):
+        self.write("web/package.json", "{}")
+        self.write("web/src/reserve.ts", "// reserva/TU-01 reserva/ARQ-01")
+        self.write("web/src/main/java/A.java", "// reserva/TU-01 reserva/ARQ-01")
+        self.assertMissing("TU-01", "ARQ-01")
+
+    def test_dependencies_and_build_output_are_ignored(self):
+        self.write("web/package.json", "{}")
+        for folder in ("node_modules/lib", "dist", "coverage", ".next"):
+            self.write(f"web/{folder}/a.test.js", "it('reserva/TU-01, reserva/ARQ-01', () => {});")
+        self.assertMissing("TU-01", "ARQ-01")
+
+    def test_nested_component_with_own_specs_is_separate(self):
+        self.write("web/package.json", "{}")
+        self.write("web/a.test.ts", "it('reserva/TU-01, reserva/ARQ-01', () => {});")
+        self.write("example/tasks/prd-outra/prd.md", PRD)
+        self.write("example/src/test/java/A.java", '@Tag("TU-77") class A {}')
+        self.assertEqual([], self.report().errors)
+
+    def test_explicit_directory_accepts_frontend_tests(self):
+        self.write("web/src/a.test.ts", "it('reserva/TU-01, reserva/ARQ-01', () => {});")
+        self.write("web/src/b.ts", "// TU-77")
+        self.assertEqual([], self.report([self.root / "web" / "src"]).errors)
+
+    def test_missing_test_location_warns(self):
+        report = self.report()
+        self.assertEqual([], report.errors)
+        self.assertTrue(any("nenhum teste encontrado" in warning for warning in report.warnings), report.warnings)
+
+    def test_hidden_folders_do_not_add_features(self):
+        self.write(".claude/worktrees/x/tasks/prd-reserva/prd.md", PRD)
+        self.assertEqual([self.feature], checker.discover(self.root))
+
+
 LIGHT = """# Spec
 - Estado: pronto
 - Caminho leve: só o adaptador HTTP muda.
