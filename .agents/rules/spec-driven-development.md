@@ -21,6 +21,7 @@ Gatilhos do caminho completo:
 - migra ou altera o significado de dados persistidos;
 - muda concorrência, consistência, autorização ou exposição de dados sensíveis;
 - envolve mais de um módulo ou equipe, salvo a mudança full stack aditiva;
+- cria o primeiro frontend ou outro módulo, salvo o piloto local descrito abaixo;
 - exige um ADR novo ou a revisão de um vigente.
 
 **Mudança full stack aditiva.** Backend e frontend contam como um só módulo para esta escolha quando todas as condições valem: a mesma equipe mantém os dois no mesmo repositório; o contrato entre eles não muda ou só ganha algo que os consumidores atuais podem ignorar, como operação nova, campo opcional na requisição ou campo novo na resposta; e nenhum outro gatilho se aplica. Campo obrigatório novo, valor novo em enum de resposta e mudança de significado não são aditivos. Se o contrato ganhar algo e faltar evidência sobre quem mais o consome, trate-o como público e siga o completo. No motivo, registre que a mudança é aditiva e quais consumidores foram conferidos.
@@ -36,7 +37,7 @@ Registre o motivo da escolha em uma linha. Siga o caminho que o usuário indicar
 - **Requisito** — o próprio CA, sem RF/RNF. A cadeia é `CA → verificação → entrega → teste → resultado`.
 - **Desenho e verificações** — as seções do `spec.md`. Blueprint, mapa de cobertura e `task_<n>.md` não existem neste caminho.
 - **Estado da entrega** — só o checkbox. Marque `[x]` com todas as verificações da entrega em `PASSOU` na seção “Resultado”. Uma entrega bloqueada fica desmarcada, com a causa no “Resultado”.
-- **Review e QA** — o veredito e as evidências entram em “Resultado”. Crie `codereview.md`, `qa.md` ou `spec-review.md` somente quando um relatório separado for pedido.
+- **Review e QA** — o veredito e as evidências entram em “Resultado”, em uma subseção por etapa, com data, sem reescrever a do autor. Com mais de uma subseção, abra “Resultado” dizendo qual é a vigente. Crie `codereview.md`, `qa.md` ou `spec-review.md` somente quando um relatório separado for pedido.
 
 Se um gatilho surgir em um `spec.md` com entrega aberta, interrompa a parte afetada e converta o `spec.md` em PRD, blueprint, TechSpec e tarefas, preservando os IDs de CA e verificação e os resultados ainda válidos. Acrescente a origem RF/RNF de cada CA e remova o `spec.md`; os dois caminhos não convivem na mesma pasta.
 
@@ -75,7 +76,7 @@ PRD, TechSpec e plano usam os estados `rascunho`, `pronto` e `desatualizado`, al
 
 1. **PRD pronto para desenho** quando problema e escopo estiverem claros, RF/RNF tiverem CA verificáveis e o blueprint exigido estiver vinculado e coerente. Resolva pendências que impeçam fixar escopo, restrições ou aceite. Decisões que dependam do desenho podem seguir para a TechSpec com a lacuna explícita.
 2. **TechSpec pronta para tarefas** quando identificar a revisão do PRD e descrever os componentes e integrações observados ou propostos. Resolva pendências de desenho que afetam o plano, justifique decisões materiais com base nas evidências e nos ADRs aplicáveis e ligue cada CA a uma verificação com resultado esperado.
-3. **Tarefas prontas para execução:** cobertura completa, dependências existentes e sem ciclos, entregas delimitadas, comandos/ambiente de validação identificados e ausência de bloqueadores do escopo selecionado.
+3. **Tarefas prontas para execução:** cobertura completa, dependências existentes e sem ciclos, entregas delimitadas, comandos/ambiente de validação identificados e ausência de bloqueadores do escopo selecionado. Se uma tarefa depender de decisão externa e as demais não dependerem dela, o plano pode ficar `pronto`: marque essa tarefa como `bloqueada`, com a causa e quem resolve, e diga quais tarefas estão liberadas.
 4. **Tarefa concluída:** implementação presente, critérios da entrega satisfeitos e verificações exigidas aprovadas com evidências. Mudanças apenas escritas ou testes bloqueados mantêm a tarefa aberta.
 5. **Funcionalidade validada:** todas as obrigações vigentes do PRD percorrem `RF/RNF → CA → verificação → tarefa → evidência` no código/configuração avaliados; tarefas do plano vigente concluídas, CA e checks exigidos atendidos, sem defeitos bloqueantes, specs coerentes e etapas exigidas sem veredito bloqueado ou reprovado. Não confunda conclusão de uma tarefa com aceite de toda a funcionalidade.
 
