@@ -98,14 +98,7 @@ Consulte os [exemplos de acessibilidade](references/examples/accessibility.md).
 
 ## Design visual e UX
 
-O design system e as telas existentes do projeto vêm primeiro. Para o que eles não definem, siga a [referência de design visual e UX](references/ui-design.md):
-
-- cores nomeadas pelo papel, e nunca só a cor para dar significado;
-- poucos tamanhos de texto e espaços tirados de uma escala, com destaque para o dado que a pessoa veio buscar;
-- título no início da página, ação principal junto dele ou da tarefa e uma ação primária por região;
-- carregamento, vazio, sem resultado e erro desenhados junto com o caminho feliz;
-- ação destrutiva separada, com desfazer ou confirmação que diga o que será perdido;
-- conteúdo reorganizado em telas estreitas, sem perder informação nem ação.
+O design system e as telas existentes do projeto vêm primeiro. Para o que eles não definem, siga a [referência de design visual e UX](references/ui-design.md): tokens com nome pelo papel em um só lugar, conteúdo reorganizado em telas estreitas e mínimos medidos no navegador. Desenhe carregamento, vazio, sem resultado e erro junto com o caminho feliz.
 
 ## Estilização
 
