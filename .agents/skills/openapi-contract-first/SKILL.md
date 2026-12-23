@@ -50,9 +50,18 @@ O código gerado é um artefato do contrato e da configuração do build. Manten
 
 Em projetos com `delegatePattern`, o controller e as representações permanecem gerados; a implementação manual deve estar no delegate ou adapter previsto pelo módulo. Em outros projetos, localize o ponto de extensão equivalente antes de criar código novo. Não crie uma arquitetura genérica apenas porque o prompt original sugere controllers, services e repositories: siga a arquitetura existente.
 
+## Consumidor frontend
+
+Quando o frontend consumir o contrato no mesmo repositório:
+
+- gere os tipos ou o cliente a partir do mesmo arquivo de contrato, com a ferramenta configurada no `package.json`; não mantenha tipos escritos à mão para o que o contrato já descreve;
+- trate a saída gerada como a do backend: não a edite e siga a política do projeto sobre versioná-la. Se ela não for versionada, os scripts de typecheck, testes e build precisam gerá-la antes, para funcionar em um clone novo;
+- depois de mudar o contrato, regenere os dois lados e execute o typecheck do frontend. Uma falha ali mostra um consumidor afetado: ajuste o consumidor ou reveja a mudança, sem silenciar o tipo;
+- tipos gerados não validam a resposta em execução. Confirme a integração com uma chamada ao backend real.
+
 ## Contexto do módulo
 
-Registre, a partir do build e do contrato analisados: caminho da especificação, versão OpenAPI, ferramenta e versão de geração, gerador/biblioteca, diretório de saída, mapeamentos, sufixos e ponto de extensão manual. Não copie esses valores de outro módulo ou projeto.
+Registre, a partir do build e do contrato analisados: caminho da especificação, versão OpenAPI, ferramenta e versão de geração, gerador/biblioteca, diretório de saída, mapeamentos, sufixos, ponto de extensão manual e consumidores conhecidos, com o comando de geração de cada um. Não copie esses valores de outro módulo ou projeto.
 
 ## Recursos de consulta
 

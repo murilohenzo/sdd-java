@@ -12,7 +12,7 @@ Leia esta regra ao criar, validar ou executar uma especificação. Ela concentra
 | Caminho | Quando usar | Artefatos |
 | --- | --- | --- |
 | Direto | Correção que restaura o comportamento já esperado, refatoração sem mudança observável ou edição de texto | Nenhum novo; mantenha coerente a spec já existente |
-| Leve | Muda um comportamento em um módulo, sem nenhum gatilho do completo | `spec.md` |
+| Leve | Muda um comportamento em um módulo, ou no par backend e frontend descrito abaixo, sem nenhum gatilho do completo | `spec.md` |
 | Completo | Pelo menos um gatilho abaixo | PRD, blueprint, TechSpec e tarefas |
 
 Gatilhos do caminho completo:
@@ -20,8 +20,10 @@ Gatilhos do caminho completo:
 - quebra um contrato público ou exige coordenar consumidores;
 - migra ou altera o significado de dados persistidos;
 - muda concorrência, consistência, autorização ou exposição de dados sensíveis;
-- envolve mais de um módulo ou equipe;
+- envolve mais de um módulo ou equipe, salvo a mudança full stack aditiva;
 - exige um ADR novo ou a revisão de um vigente.
+
+**Mudança full stack aditiva.** Backend e frontend contam como um só módulo para esta escolha quando todas as condições valem: a mesma equipe mantém os dois no mesmo repositório; o contrato entre eles não muda ou só ganha algo que os consumidores atuais podem ignorar, como operação nova, campo opcional na requisição ou campo novo na resposta; e nenhum outro gatilho se aplica. Campo obrigatório novo, valor novo em enum de resposta e mudança de significado não são aditivos. Sem evidência sobre quem mais consome o contrato, trate-o como público e siga o completo. No motivo, registre que a mudança é aditiva e quais consumidores foram conferidos.
 
 Registre o motivo da escolha em uma linha. Siga o caminho que o usuário indicar. Se houver gatilho contrário, aponte a consequência e aguarde a decisão antes de começar; confirmado o caminho leve, registre no motivo o gatilho e quem decidiu. O checker confere se o motivo existe; avaliar se ele é correto cabe ao review.
 
@@ -59,7 +61,7 @@ As seções seguintes detalham o caminho completo. Suas regras de seleção da f
 - `spec-review.md`, `codereview.md`, `qa.md`: resultados de validação de especificação, código e comportamento, respectivamente. Crie cada relatório quando sua etapa for executada.
 - `evidences/`: saídas necessárias para reproduzir uma conclusão, sem segredos. Não crie pasta vazia; screenshots são úteis apenas para fluxos visuais.
 
-Use os formatos reconhecidos pelo checker: `- **RF-01** —` e `- **CA-01 (RF-01)** —` no PRD, linhas de tabela `| TC-01 | CA-01 | ...` ou `**ARQ-01** —` na TechSpec, `- [ ] 1.0 — [Entrega](task_1.md) — estado: ...; depende de: ...` e `- RF-01 → CA-01 → TC-01 → 1.0` no plano, e `- Estado: ...` em cada tarefa. Testes automatizados citam `<slug>/<ID>` da verificação, como `reserva-estoque/TC-01`, conforme [a regra de testes](tests.md).
+Use os formatos reconhecidos pelo checker: `- **RF-01** —` e `- **CA-01 (RF-01)** —` no PRD, linhas de tabela `| TC-01 | CA-01 | ...` ou `**ARQ-01** —` na TechSpec, `- [ ] 1.0 — [Entrega](task_1.md) — estado: ...; depende de: ...` e `- RF-01 → CA-01 → TC-01 → 1.0` no plano, e `- Estado: ...` em cada tarefa. Testes automatizados citam `<slug>/<ID>` da verificação, como `reserva-estoque/TC-01`, conforme [a regra de testes](tests.md), no módulo em que o comportamento é verificado.
 
 Preserve IDs existentes e não os renumere por estética. Novos IDs devem ser únicos dentro da funcionalidade. Um requisito pode ter vários critérios e verificações; toda obrigação no escopo deve ser rastreada. Tarefas habilitadoras podem não verificar um CA diretamente, desde que indiquem qual entrega viabilizam.
 

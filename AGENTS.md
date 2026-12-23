@@ -1,11 +1,11 @@
-# Guia de trabalho — Java, Spring Boot e SDD
+# Guia de trabalho — Java, Spring Boot, frontend e SDD
 
 Este arquivo é o ponto de entrada. Use o perfil para fatos locais, rules para restrições e skills para procedimentos; carregue apenas o necessário para o pedido.
 
 ## Contexto e fontes de verdade
 
 1. Leia `.agents/project/profile.md`, quando existir, e confira suas evidências no repositório. Perfil copiado ou desatualizado não comprova módulos, versões ou comandos.
-2. Para mudanças de software, identifique módulos, versões efetivas de Java/Spring/plugins, modelo de execução e dependências nos builds, wrappers e configurações relacionados ao escopo. Se não existirem, registre a ausência; não invente uma aplicação.
+2. Para mudanças de software, identifique módulos, versões efetivas de Java/Spring/plugins e, no frontend, de Node, framework e gerenciador de pacotes, modelo de execução e dependências nos builds, wrappers e configurações relacionados ao escopo. Se não existirem, registre a ausência; não invente uma aplicação.
 3. Código, build, testes e configuração comprovam o **estado atual**. PRD e TechSpec vigentes definem o **estado desejado da mudança autorizada**. Não altere requisitos para legitimar um bug, nem trate uma proposta como já implementada.
 4. Classifique informação relevante como observada, inferida, proposta ou pendente. Em conflito material, registre a divergência e resolva a decisão antes de executar o trecho afetado.
 
@@ -13,7 +13,7 @@ Este arquivo é o ponto de entrada. Use o perfil para fatos locais, rules para r
 
 Para trabalho orientado por especificação, leia [spec-driven-development.md](.agents/rules/spec-driven-development.md). Os artefatos ficam em `tasks/prd-<slug>/`; não carregue outras funcionalidades sem necessidade.
 
-Escolha o caminho pelo contrato SDD: correção direta, caminho leve com um único `spec.md` ou caminho completo. Use o completo quando a mudança quebra contrato público, altera dados persistidos, concorrência ou segurança, envolve mais de um módulo ou exige ADR. Se o usuário pedir outro caminho nesses casos, aponte a consequência e aguarde a decisão antes de começar.
+Escolha o caminho pelo contrato SDD: correção direta, caminho leve com um único `spec.md` ou caminho completo. Use o completo quando a mudança quebra contrato público, altera dados persistidos, concorrência ou segurança, envolve mais de um módulo ou exige ADR; o contrato define quando uma mudança aditiva de backend e frontend cabe no leve. Se o usuário pedir outro caminho nesses casos, aponte a consequência e aguarde a decisão antes de começar.
 
 Em uma entrega SDD completa, siga PRD com blueprint da funcionalidade → TechSpec → tarefas → checagem de consistência → implementação → review → QA → reconciliação com o PRD. Se encontrar uma lacuna, atualize a fonte correta, retome o trabalho afetado e revalide.
 
@@ -33,10 +33,11 @@ Execute somente as etapas abrangidas pelo pedido. Uma correção pequena ou edi�
 ## Regras e skills por escopo
 
 - Código Java: [code-standards.md](.agents/rules/code-standards.md).
+- Código JavaScript ou TypeScript: [javascript-typescript.md](.agents/rules/javascript-typescript.md); em componentes, hooks e telas React, também [react](.agents/skills/react/SKILL.md).
 - Pacotes, módulos ou dependências: [architecture.md](.agents/rules/architecture.md); aplique apenas o perfil adotado. Para validação automatizada, use [archunit-rules](.agents/skills/archunit-rules/SKILL.md).
 - Código/configuração Spring: [spring-boot-conventions](.agents/skills/spring-boot-conventions/SKILL.md).
-- Testes: [tests.md](.agents/rules/tests.md), com [java-junit](.agents/skills/java-junit/SKILL.md) para Java puro ou [springboot-test](.agents/skills/springboot-test/SKILL.md) quando depender de Spring/infraestrutura.
-- Contratos OpenAPI e geração: [openapi-contract-first](.agents/skills/openapi-contract-first/SKILL.md).
+- Testes: [tests.md](.agents/rules/tests.md), com [java-junit](.agents/skills/java-junit/SKILL.md) para Java puro, [springboot-test](.agents/skills/springboot-test/SKILL.md) quando depender de Spring/infraestrutura ou [react](.agents/skills/react/SKILL.md) para o frontend.
+- Contratos OpenAPI, geração e consumo pelo frontend: [openapi-contract-first](.agents/skills/openapi-contract-first/SKILL.md).
 - Descoberta de contexto ou impacto entre módulos: [project-analysis.md](.agents/rules/project-analysis.md) delimita a análise. [architecture-blueprint-generator](.agents/skills/architecture-blueprint-generator/SKILL.md) mantém o blueprint da funcionalidade ou o mapa macro.
 - Execução de comandos, serviços e evidências: [execution.md](.agents/rules/execution.md).
 

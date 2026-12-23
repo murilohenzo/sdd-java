@@ -16,7 +16,12 @@ Recognized formats (see .agents/rules/spec-driven-development.md):
   test source, qualified by the feature slug (folder name without ``prd-``), e.g.
   ``@DisplayName("reserva-estoque/TC-01 — ...")`` or ``@Tag("reserva-estoque/TC-01")``.
   IDs are unique only inside a feature, so a bare ``TC-01`` is accepted only
-  while no sibling ``prd-*`` folder has a techspec.md or spec.md.
+  while no sibling ``prd-*`` folder has a techspec.md or spec.md. In JavaScript or
+  TypeScript, the ID goes in the title: ``it('reserva-estoque/TC-01 — ...')``.
+- test locations: by default, every module of the component that owns ``tasks/``:
+  JVM sources under ``src/test`` and, below a ``package.json``, ``*.test.*``,
+  ``*.spec.*`` and ``__tests__/``. A nested folder with its own ``tasks/prd-*``
+  is another component. ``--tests`` replaces this search.
 - spec.md (light path, replaces prd.md, techspec.md and tasks.md): a line
   ``- Caminho leve: <motivo>``, criteria ``- **CA-01** — Dado ...`` without RF/RNF,
   the same verification table, deliveries ``- [ ] 1.0 — Entrega: TC-01, TC-02`` and,
@@ -26,6 +31,7 @@ Recognized formats (see .agents/rules/spec-driven-development.md):
 """
 
 import argparse
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,7 +47,10 @@ CITATION = re.compile(
 )
 TASK_ID = r"(?<![\w.])\d+\.\d+(?![\d])"
 SKIP_DIRS = {".git", "target", "build", "node_modules", ".gradle", ".idea"}
-TEST_SUFFIXES = {".java", ".kt", ".groovy", ".scala"}
+JS_OUTPUT_DIRS = {"dist", "coverage"}
+JVM_SUFFIXES = {".java", ".kt", ".groovy", ".scala"}
+JS_SOURCE = re.compile(r"\.[cm]?[jt]sx?$")
+JS_TEST = re.compile(r"\.(?:test|spec)\.[cm]?[jt]sx?$")
 
 REQ_DEF = re.compile(rf"^\s*[-*]\s+\**({REQ})\b\**\s*(?:—|–|:|-\s)")
 CA_DEF = re.compile(rf"^\s*[-*]\s+\**({CA})\b")
@@ -199,24 +208,50 @@ def slug_of(feature):
     return feature.name.removeprefix("prd-")
 
 
-def test_index(directories):
+def walk(directory):
+    """Yield (folder, subfolder names, file names), skipping hidden, dependency and output folders."""
+    for name, folders, files in os.walk(directory):
+        skipped = SKIP_DIRS | JS_OUTPUT_DIRS if "package.json" in files else SKIP_DIRS
+        folders[:] = sorted(item for item in folders if item not in skipped and not item.startswith("."))
+        yield Path(name), folders, sorted(files)
+
+
+def is_js_test(path):
+    return bool(JS_TEST.search(path.name)) or ("__tests__" in path.parts and bool(JS_SOURCE.search(path.name)))
+
+
+def tests_in(directories):
+    """List the test sources of explicitly given folders."""
+    paths = [folder / name for directory in directories for folder, _, files in walk(directory) for name in files]
+    return [path for path in paths if path.suffix in JVM_SUFFIXES or is_js_test(path)]
+
+
+def component_tests(component):
+    """List the test sources of every module of a component; None when no module can hold tests."""
+    sources, packages, located = [], set(), False
+    for folder, folders, files in walk(component):
+        if folder != component and any((folder / "tasks").glob("prd-*")):
+            folders.clear()
+            continue
+        if "package.json" in files or folder.parent in packages:
+            packages.add(folder)
+        in_jvm_tests = ("src", "test") in zip(folder.relative_to(component).parts, folder.relative_to(component).parts[1:])
+        located = located or in_jvm_tests or folder in packages
+        for path in (folder / name for name in files):
+            if (in_jvm_tests and path.suffix in JVM_SUFFIXES) or (folder in packages and is_js_test(path)):
+                sources.append(path)
+    return sources if located else None
+
+
+def test_index(sources):
     """Map (slug or None, verification ID) to the test sources that cite it."""
     found = {}
-    for directory in directories:
-        for path in sorted(directory.rglob("*")):
-            if path.suffix not in TEST_SUFFIXES or SKIP_DIRS & set(path.parts):
-                continue
-            for match in CITATION.finditer(path.read_text(encoding="utf-8", errors="replace")):
-                paths = found.setdefault((match.group(1), match.group(2)), [])
-                if path not in paths:
-                    paths.append(path)
+    for path in sources:
+        for match in CITATION.finditer(path.read_text(encoding="utf-8", errors="replace")):
+            paths = found.setdefault((match.group(1), match.group(2)), [])
+            if path not in paths:
+                paths.append(path)
     return found
-
-
-def default_test_dirs(feature):
-    module = feature.parent.parent
-    candidate = module / "src" / "test"
-    return [candidate] if candidate.is_dir() else []
 
 
 def check_feature(feature, root, test_dirs=None):
@@ -403,12 +438,13 @@ def check_verifications(criteria, verifications, criteria_file, spec_file, repor
 
 
 def check_tests(feature, root, test_dirs, verifications, pending_tests, spec_file, report):
-    directories = test_dirs if test_dirs is not None else default_test_dirs(feature)
-    if not directories:
+    sources = tests_in(test_dirs) if test_dirs is not None else component_tests(feature.parent.parent)
+    if sources is None:
         if pending_tests:
-            report.warn("testes", "diretório de testes não encontrado; use --tests para conferir verificação → teste")
+            report.warn("testes", "nenhum teste encontrado em src/test ou em pacote com package.json; "
+                                  "use --tests para conferir verificação → teste")
         return
-    found = test_index(directories)
+    found = test_index(sources)
     slug = slug_of(feature)
     siblings = [path for path in feature.parent.glob("prd-*") if path != feature]
     shared = any((path / name).is_file() for path in siblings for name in ("techspec.md", "spec.md"))
@@ -457,11 +493,8 @@ def check_review(path, criteria, report):
 
 
 def discover(root):
-    found = []
-    for path in sorted(root.rglob("prd-*")):
-        if path.is_dir() and path.parent.name == "tasks" and not SKIP_DIRS & set(path.relative_to(root).parts):
-            found.append(path)
-    return found
+    return sorted(folder / name for folder, folders, _ in walk(root) if folder.name == "tasks"
+                  for name in folders if name.startswith("prd-"))
 
 
 def main(argv=None):
@@ -469,7 +502,7 @@ def main(argv=None):
     parser.add_argument("features", nargs="*", type=Path, help="pastas tasks/prd-<slug>; padrão: todas sob --root")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--tests", type=Path, action="append",
-                        help="diretório de testes (repetível); padrão: <módulo>/src/test da funcionalidade")
+                        help="diretório de testes (repetível); padrão: testes de todos os módulos do componente")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     features = [path.resolve() for path in args.features] or discover(root)

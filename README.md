@@ -1,6 +1,6 @@
 # sdd-java
 
-Kit de **desenvolvimento orientado por especificações (SDD)** para projetos Java e Spring Boot. Reúne regras, skills e templates para transformar uma solicitação em requisitos verificáveis, decisões arquiteturais, tarefas e evidências de aceite.
+Kit de **desenvolvimento orientado por especificações (SDD)** para projetos Java e Spring Boot, com ou sem frontend React no mesmo repositório. Reúne regras, skills e templates para transformar uma solicitação em requisitos verificáveis, decisões arquiteturais, tarefas e evidências de aceite.
 
 O [exemplo Spring Boot](example/README.md) acompanha uma API greenfield de reserva de estoque do PRD ao QA. O piloto usa [Elephant-Goldfish](#use-elephant-goldfish) para testar se outro agente consegue interpretar a especificação antes da implementação.
 
@@ -31,7 +31,7 @@ Para ler a entrega na ordem em que foi construída, siga o [percurso do exemplo]
 | Caminho | Quando usar | O que você revisa |
 | --- | --- | --- |
 | **Direto** | Corrigir o que já era esperado, refatorar ou editar texto | O diff |
-| **Leve** | Mudar um comportamento em um módulo | Um `spec.md` de até uma página |
+| **Leve** | Mudar um comportamento em um módulo, ou acrescentar algo ao contrato e à tela que o consome | Um `spec.md` de até uma página |
 | **Completo** | Quebrar contrato público, mexer em dados persistidos, concorrência ou segurança, envolver mais de um módulo ou exigir ADR | PRD, blueprint, TechSpec e tarefas |
 
 O agente registra o motivo da escolha e você pode mudá-la. Se um gatilho do completo surgir no meio do trabalho, o `spec.md` é convertido sem perder os IDs. [Regra e gatilhos](.agents/rules/spec-driven-development.md#escolha-do-caminho) · [Criar spec](.agents/skills/criar-spec/SKILL.md) · [Exemplo do caminho leve](example/tasks/prd-log-rejeicoes/spec.md)
@@ -120,8 +120,9 @@ Carregue estas skills quando a atividade correspondente fizer parte do pedido ou
 
 - **Diagnóstico de projeto** — use `project-context-analyzer` para onboarding ou análise entre módulos. Gere release de contexto quando esse registro for solicitado ou adotado. [Analisar contexto](.agents/skills/project-context-analyzer/SKILL.md)
 - **Código Spring Boot** — use `spring-boot-conventions` para APIs, beans, configuração e integrações conforme as versões do módulo. [Convenções Spring Boot](.agents/skills/spring-boot-conventions/SKILL.md)
+- **Código frontend** — use `react` para componentes, hooks, formulários, segurança, acessibilidade, testes e conferência no navegador, junto da regra de JavaScript e TypeScript. [React](.agents/skills/react/SKILL.md) · [JavaScript e TypeScript](.agents/rules/javascript-typescript.md)
 - **Testes** — use `java-junit` para lógica Java isolada e `springboot-test` quando o comportamento depender do Spring ou de infraestrutura. [JUnit](.agents/skills/java-junit/SKILL.md) · [Testes Spring Boot](.agents/skills/springboot-test/SKILL.md)
-- **Contratos OpenAPI** — use `openapi-contract-first` para evoluir um contrato OpenAPI versionado e sua geração de código. [Contrato OpenAPI](.agents/skills/openapi-contract-first/SKILL.md)
+- **Contratos OpenAPI** — use `openapi-contract-first` para evoluir um contrato OpenAPI versionado e sua geração de código, no backend e no frontend. [Contrato OpenAPI](.agents/skills/openapi-contract-first/SKILL.md)
 - **Verificação arquitetural automatizada** — use `archunit-rules` para verificar fronteiras e dependências previstas na arquitetura adotada. [Regras ArchUnit](.agents/skills/archunit-rules/SKILL.md)
 
 ## Adote o kit em outro projeto
@@ -141,7 +142,7 @@ python scripts/check_traceability.py
 python -m unittest discover -s scripts/tests -v
 ```
 
-O primeiro check cobre metadados das skills e links locais do kit. O segundo percorre cada `tasks/prd-*` e confere a cadeia `RF/RNF → CA → verificação → tarefa → teste`: requisito sem CA, CA sem verificação ou fora do mapa, IDs soltos, dependências ausentes ou cíclicas, checkbox incoerente com o estado, verificação automatizada de tarefa concluída sem teste que cite o ID e matriz por CA incompleta no `spec-review.md`. Os testes citam `<slug>/<ID>`, como `reserva-estoque/TC-01`, para que funcionalidades do mesmo módulo não compartilhem evidência por engano. Passe a pasta da funcionalidade e `--tests <dir>` quando os testes não estiverem em `<módulo>/src/test`. No caminho leve, confere `CA → verificação → entrega → teste`, o motivo da escolha e um `PASSOU` registrado para cada verificação de entrega marcada. O checker prova que a cadeia está ligada, não que os critérios ou os testes são bons; essa parte cabe ao `validar-spec`. Para verificar a API, rode a suíte Maven do exemplo. Para avaliar o comportamento da LLM, compare achados válidos, falsos positivos, tempo e tokens totais usando os mesmos artefatos de entrada. [Roteiro de avaliação](docs/sdd-validation.md#comparação-entre-versões-do-kit)
+O primeiro check cobre metadados das skills e links locais do kit. O segundo percorre cada `tasks/prd-*` e confere a cadeia `RF/RNF → CA → verificação → tarefa → teste`: requisito sem CA, CA sem verificação ou fora do mapa, IDs soltos, dependências ausentes ou cíclicas, checkbox incoerente com o estado, verificação automatizada de tarefa concluída sem teste que cite o ID e matriz por CA incompleta no `spec-review.md`. Os testes citam `<slug>/<ID>`, como `reserva-estoque/TC-01`, para que funcionalidades do mesmo componente não compartilhem evidência por engano. O checker procura testes em todos os módulos do componente que contém `tasks/`: `src/test` em módulos JVM e `*.test.*`, `*.spec.*` ou `__tests__/` em pacotes com `package.json`. Use `--tests <dir>` quando eles estiverem em outro lugar. No caminho leve, confere `CA → verificação → entrega → teste`, o motivo da escolha e um `PASSOU` registrado para cada verificação de entrega marcada. O checker prova que a cadeia está ligada, não que os critérios ou os testes são bons; essa parte cabe ao `validar-spec`. Para verificar a API, rode a suíte Maven do exemplo. Para avaliar o comportamento da LLM, compare achados válidos, falsos positivos, tempo e tokens totais usando os mesmos artefatos de entrada. [Roteiro de avaliação](docs/sdd-validation.md#comparação-entre-versões-do-kit)
 
 ## Licença
 
