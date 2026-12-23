@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { postReservation, type RejectionCode, type Reservation } from './api/reservations';
-import { forgetKey, keyFor } from './unresolvedKeys';
+import { createUnresolvedKeys } from './unresolvedKeys';
 
 export type ReservationState =
   | { status: 'idle' }
   | { status: 'sending' }
-  | { status: 'confirmed'; reservation: Reservation }
+  | { status: 'confirmed'; reservation: Reservation; alreadyExisted: boolean }
   | { status: 'rejected'; code: RejectionCode; quantity: number }
   | { status: 'unknown'; quantity: number };
 
@@ -16,13 +16,14 @@ type UseReservation = {
 
 export function useReservation(sku: string): UseReservation {
   const [state, setState] = useState<ReservationState>({ status: 'idle' });
+  const [unresolvedKeys] = useState(createUnresolvedKeys);
 
   async function send(quantity: number): Promise<ReservationState> {
-    const key = keyFor(sku, quantity);
+    const key = unresolvedKeys.keyFor(sku, quantity);
 
     try {
       const answer = await postReservation({ key, sku, quantity });
-      forgetKey(sku, quantity);
+      unresolvedKeys.forget(sku, quantity);
       return answer.status === 'confirmed' ? answer : { ...answer, quantity };
     } catch (error: unknown) {
       console.error('Resultado da reserva desconhecido.', error);

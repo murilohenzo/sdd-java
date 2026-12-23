@@ -71,7 +71,7 @@ describe('tela-reserva/TC-01 — CA-01: confirmação', () => {
 
     await submit('1');
 
-    expect(await screen.findByText(/Reserva confirmada: 1 unidade de DEMO-1/)).toBeInTheDocument();
+    expect(await screen.findByText(/Esta reserva já estava confirmada: 1 unidade de DEMO-1/)).toBeInTheDocument();
   });
 });
 
@@ -128,6 +128,8 @@ describe('tela-reserva/TC-04 — CA-04: resultado desconhecido', () => {
     ['erro 500 sem JSON', () => Promise.resolve(new Response('', { status: 500 }))],
     ['código desconhecido', () => Promise.resolve(rejection(422, 'OTHER'))],
     ['confirmação fora do contrato', () => Promise.resolve(Response.json({ id: 1 }, { status: 201 }))],
+    ['confirmação sem código', () => Promise.resolve(Response.json({ id: '', sku: 'DEMO-1', quantity: 3 }, { status: 201 }))],
+    ['confirmação com quantidade inválida', () => Promise.resolve(confirmation(-1))],
   ])('%s: avisa a incerteza e repete a mesma chave no reenvio', async (_scenario, answer) => {
     fetchMock.mockImplementationOnce(answer).mockResolvedValueOnce(confirmation(3, 200));
 
@@ -138,7 +140,7 @@ describe('tela-reserva/TC-04 — CA-04: resultado desconhecido', () => {
 
     await submit('3');
 
-    expect(await screen.findByText(/Reserva confirmada/)).toBeInTheDocument();
+    expect(await screen.findByText(/já estava confirmada/)).toBeInTheDocument();
     const [first, second] = sentKeys();
     expect(second).toBe(first);
   });
@@ -154,7 +156,7 @@ describe('tela-reserva/TC-04 — CA-04: resultado desconhecido', () => {
     await submit('99');
     await screen.findByText(/recusada/);
     await submit('5');
-    await screen.findByText(/Reserva confirmada/);
+    await screen.findByText(/já estava confirmada/);
 
     const [uncertain, other, resent] = sentKeys();
     expect(other).not.toBe(uncertain);
@@ -169,10 +171,74 @@ describe('tela-reserva/TC-04 — CA-04: resultado desconhecido', () => {
     cleanup();
     render(<ReservationScreen />);
     await submit('5');
-    await screen.findByText(/Reserva confirmada/);
+    await screen.findByText(/já estava confirmada/);
 
     const [uncertain, resent] = sentKeys();
     expect(resent).toBe(uncertain);
+  });
+
+  it('mantém a chave do envio incerto quando outra quantidade é confirmada', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(confirmation(2))
+      .mockResolvedValueOnce(confirmation(5, 200));
+
+    await submit('5');
+    await screen.findByRole('alert');
+    await submit('2');
+    await screen.findByText(/Reserva confirmada: 2/);
+    await submit('5');
+    await screen.findByText(/já estava confirmada: 5/);
+
+    const [uncertain, , resent] = sentKeys();
+    expect(resent).toBe(uncertain);
+  });
+
+  it('repete a chave quando a página é recarregada durante o envio', async () => {
+    fetchMock.mockReturnValueOnce(new Promise(() => {})).mockResolvedValueOnce(confirmation(5, 200));
+
+    await submit('5');
+    cleanup();
+    render(<ReservationScreen />);
+    await submit('5');
+    await screen.findByText(/já estava confirmada/);
+
+    const [interrupted, resent] = sentKeys();
+    expect(resent).toBe(interrupted);
+  });
+
+  it('com o armazenamento da aba bloqueado, envia e repete a chave sem travar', async () => {
+    const blocked = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(blocked);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(confirmation(5, 200))
+      .mockResolvedValueOnce(confirmation(5));
+
+    await submit('5');
+    await screen.findByRole('alert');
+    await submit('5');
+    await screen.findByText(/já estava confirmada/);
+    await submit('5');
+    await screen.findByText(/Reserva confirmada/);
+
+    const [uncertain, resent, next] = sentKeys();
+    expect(resent).toBe(uncertain);
+    expect(next).not.toBe(uncertain);
+  });
+
+  it('registra o status HTTP quando a resposta não é JSON', async () => {
+    fetchMock.mockResolvedValue(new Response('', { status: 500 }));
+
+    await submit('3');
+    await screen.findByRole('alert');
+
+    expect(vi.mocked(console.error).mock.calls.flat().map(String).join()).toContain('HTTP 500');
   });
 
   it('desiste da espera em dez segundos', async () => {

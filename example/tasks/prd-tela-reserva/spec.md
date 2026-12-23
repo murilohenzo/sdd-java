@@ -13,7 +13,7 @@ Quem reserva estoque hoje precisa montar a chamada HTTP. A tela recebe a quantid
 - **CA-01** — Dada uma quantidade com saldo, quando a pessoa envia, então a tela mostra a quantidade, o SKU e o código da reserva devolvidos pela API e limpa o campo.
 - **CA-02** — Dada uma recusa com um dos quatro códigos do contrato, quando a resposta chega, então a tela mostra em português o motivo próprio daquele código e mantém a quantidade digitada.
 - **CA-03** — Dada uma quantidade que não seja um inteiro de 1 a 2147483647 escrito só com algarismos, quando a pessoa envia, então o campo mostra o erro e recebe o foco, e nenhuma requisição é feita.
-- **CA-04** — Dado um envio sem resposta reconhecível (falha de rede, dez segundos sem resposta ou corpo fora do contrato), quando ele termina, então a tela avisa que não sabe se a reserva foi feita, e reenviar a mesma quantidade na mesma aba não reserva duas vezes, mesmo depois de outros envios ou de recarregar a página.
+- **CA-04** — Dado um envio sem resposta reconhecível (falha de rede, dez segundos sem resposta ou corpo fora do contrato), quando ele termina, então a tela avisa que não sabe se a reserva foi feita, e reenviar a mesma quantidade na mesma página não reserva duas vezes, mesmo depois de outros envios, enquanto a API não reiniciar ([ADR 0001](../../docs/architecture/adr/0001-consistencia-em-memoria.md)). Com o armazenamento da aba disponível, vale também depois de recarregar no mesmo endereço. Se a reserva já existia, a tela diz isso.
 - **CA-05** — Dado um envio em andamento, quando a pessoa tenta enviar de novo, então a tela indica que está enviando e não faz outra requisição.
 - **CA-06** — Dada a tela em 360 px ou 1280 px de largura, quando é usada só por teclado, então todos os estados cabem sem rolagem lateral nem texto cortado e o foco continua visível.
 
@@ -24,7 +24,9 @@ O contrato é o da [TechSpec de reserva-estoque](../prd-reserva-estoque/techspec
 - A tela é um módulo npm em `frontend/`, com React, TypeScript e Vite. O Maven não a constrói, para que a API siga exigindo só Java.
 - O navegador fala só com o servidor do Vite, que encaminha `/reservations` à API (`API_URL`, padrão `http://127.0.0.1:8080`). Assim a API não precisa de CORS. Servir a tela pelo JAR fica para quando houver publicação.
 - O SKU é fixo em `DEMO-1`, o único do estoque e o único dado que a pessoa não informa; a tela o exibe.
-- `unresolvedKeys` guarda em `sessionStorage` uma chave de idempotência por quantidade enquanto o resultado é desconhecido. Só a resposta definitiva daquela quantidade descarta a chave. Outra aba ou fechar a aba começa sem chaves.
+- `unresolvedKeys` guarda na memória uma chave de idempotência por quantidade enquanto o resultado é desconhecido, com cópia em `sessionStorage` para resistir à recarga. Se o navegador negar o armazenamento, a tela segue só com a memória. Só a resposta definitiva daquela quantidade descarta a chave. Uma aba nova começa sem chaves, salvo se for cópia de outra.
+- O contrato distingue 201 de 200; a tela usa o 200 para dizer que a reserva já existia, porque depois de uma recarga a pessoa pode não lembrar do envio incerto.
+- A mensagem de incerteza pede para não recarregar: é o que vale em qualquer navegador.
 - Durante o envio, o botão usa `aria-disabled` em vez de `disabled`, para não perder o foco do teclado.
 
 Premissas: larguras de 360 px e 1280 px, porque o projeto não define outras; prazo de dez segundos para a resposta.
@@ -36,10 +38,10 @@ Premissas: larguras de 360 px e 1280 px, porque o projeto não define outras; pr
 | TC-01 | CA-01 | A API devolve 201 com quantidade diferente da digitada, e 200; a tela mostra os dados devolvidos, limpa o campo e envia rota, cabeçalhos e corpo do contrato. | Mostrar o valor digitado, tratar 200 como erro ou enviar a quantidade como texto |
 | TC-02 | CA-02 | Cada código do contrato mostra seu motivo e mantém a quantidade. | Mensagem única para toda recusa |
 | TC-03 | CA-03 | Vazio, zero, negativo, decimal, exponencial, espaços, texto e 2147483648 são recusados no campo sem requisição; 1 e 2147483647 são enviados. | Converter com `Number()` sem conferir o formato, aceitando `1e3` |
-| TC-04 | CA-04 | Falha de rede, tempo esgotado, 500, código desconhecido e 201 fora do contrato avisam a incerteza e repetem a chave no reenvio; outra quantidade usa outra chave sem descartar a pendente, que também sobrevive a recarregar a página; a resposta definitiva a descarta. A espera termina em dez segundos. | Gerar chave a cada envio, guardar só a última, nunca descartá-la ou esperar sem prazo |
+| TC-04 | CA-04 | Falha de rede, tempo esgotado, 500, código desconhecido e 201 fora do contrato avisam a incerteza e repetem a chave no reenvio; outra quantidade usa outra chave sem descartar a pendente, que também sobrevive a recarregar a página, inclusive durante o envio; a resposta definitiva a descarta. Sem armazenamento da aba, o envio funciona. A espera termina em dez segundos. | Gerar chave a cada envio, guardar só a última, apagar todas ao confirmar uma, nunca descartá-la, depender do armazenamento ou esperar sem prazo |
 | TC-05 | CA-05 | Com a resposta pendente, Enter e clique não geram segunda requisição. | Só mudar a aparência do botão |
 | MAN-01 | CA-01, CA-02, CA-04 | Em navegador real, com a API real e dez unidades: reservar 6; pedir 5 e ver a recusa; perder a resposta de 3 depois que a API a processou e reenviar; pedir 2 e ver a recusa; reservar 1. Deixar um envio sem resposta e outro com a API parada: a tela avisa a incerteza. | Encaminhamento quebrado, chave trocada no reenvio (3 seria recusado) ou espera sem fim |
-| MAN-03 | CA-04 | Em navegador real, com a API real e vinte unidades: perder a resposta de 5, ter 99 recusado e reenviar 5; perder a de 4, recarregar e reenviar 4; pedir 12 e ver a recusa; reservar 11. | Guardar só a última chave ou guardá-la em memória: o saldo não chegaria a 11 |
+| MAN-03 | CA-04 | Em navegador real, com a API real e vinte unidades: perder a resposta de 5, ter 99 recusado e reenviar 5; perder a de 4, recarregar e reenviar 4; pedir 12 e ver a recusa; reservar 11. Repetir com outra API de vinte: 4 perdido, 2 confirmado e 4; 3 com recarga durante o envio e 3; 1 perdido e 1 com a cota da aba cheia; 2 perdido, 9 recusado e 2 com o armazenamento negado. | Guardar só a última chave, guardá-la só em memória ou só no armazenamento: o saldo não fecharia |
 | MAN-02 | CA-06 | Em navegador real, percorrer a tela por teclado e medir cada estado em 360 px e 1280 px, incluindo a maior quantidade. | Código da reserva estourando a largura, contorno de foco removido ou foco perdido no envio |
 
 ## Entregas
@@ -48,7 +50,7 @@ Premissas: larguras de 360 px e 1280 px, porque o projeto não define outras; pr
 
 ## Resultado
 
-O resultado vigente está em “Correção”, no fim desta seção. Os registros anteriores mostram o que o review encontrou.
+O resultado vigente está em “Segunda correção”, no fim desta seção. Os registros anteriores mostram o que os dois reviews encontraram.
 
 ### Implementação — 2026-12-23
 
@@ -120,3 +122,42 @@ Mesmo ambiente do QA. Em `example/frontend/`, `npm run lint`, `npm run typecheck
 - MAN-03 — PASSOU · 5 perdido, 99 e 5 → 201, 409 e 200; 4 perdido, recarga e 4 → 201 e 200; 12 → 409 e 11 → 201, o que fecha as vinte unidades sem débito repetido.
 
 A correção foi verificada por quem a fez, sem novo review independente. Continuam sem verificação leitor de tela, outros navegadores, aparelho físico e outras versões do Node.
+
+### Review da correção — 2026-12-23
+
+Veredito: **REPROVADO**, por D2 e D3. Review independente do código em `f418336`, sem mudanças locais. A sequência de D1 e a recarga de V2 não reservam mais em dobro, mas a correção trava a tela quando o navegador nega o armazenamento, e o CA-04 ainda falha com um corpo fora do contrato. A entrega 1.0 foi reaberta. Nada foi corrigido.
+
+Achados, todos reproduzidos em navegador real, salvo indicação:
+
+- **D2 — defeito, média, bloqueante** (CA-01, CA-04) — `frontend/src/useReservation.ts:21,34` e `frontend/src/unresolvedKeys.ts:9-10`: `keyFor` roda fora do `try`, depois de o estado virar `sending`. Com o armazenamento do site bloqueado (`SecurityError`) ou a cota cheia (`QuotaExceededError`), a tela fica em “Enviando a reserva...” sem prazo, ignora novos envios e não faz requisição. Recarregar não resolve enquanto a causa durar. Nenhum teste cobre. Próximo passo: definir no desenho o que a tela faz sem armazenamento e testar.
+- **D3 — defeito, baixa** (CA-04) — `frontend/src/api/reservations.ts:27-34`: só os tipos dos campos são conferidos. Uma reserva de 5 processada, com a resposta trocada por `201 {"id":"","sku":"","quantity":0.5}`, mostrou “Reserva confirmada: 0,5 unidades de . Código:” e descartou a chave; o reenvio reservou outras 5. A API atual não devolve esse corpo. Próximo passo: exigir os valores do contrato (UUID, SKU e inteiro positivo).
+- **V3 — divergência de spec, média** (CA-04, ADR 0001) — o CA e `frontend/src/ReservationOutcome.tsx:39-40` prometem mais do que o sistema garante. O replay só vale durante a vida da instância da API: 5 com resposta perdida, API reiniciada e 5 de novo → 201 e 201, com códigos diferentes (o reinício também restaura o saldo). “Na mesma aba” também não basta, porque a chave é por origem: trocar `127.0.0.1` por `localhost` na mesma aba debitou 5 duas vezes. Próximo passo: decidir o limite no CA e ajustar a mensagem.
+- **V4 — divergência de spec, baixa** (Desenho) — “Outra aba [...] começa sem chaves” não vale para uma aba aberta pela própria página, com `window.open`, que copia as chaves. Depois de a aba original resolver a pendência, um 5 novo na cópia mostrou “Reserva confirmada” com o código antigo e sem débito.
+- **R3 — divergência de regra, baixa** (`javascript-typescript`, tratamento de erros) — `frontend/src/api/reservations.ts:44`: R1 foi corrigido em parte. Com 500 ou 502 sem JSON, `response.json()` falha antes da mensagem com o status, e o erro registrado é só `Unexpected end of JSON input`.
+- **M4 — melhoria, média** (CA-04) — `frontend/src/api/reservations.ts:46-47`: a tela não distingue 200 de 201 nem lembra a pendência. Com 5 perdido, 2 confirmado e a página recarregada, o aviso some; quem pede mais 5 lê “Reserva confirmada”, mas recebe a reserva anterior, sem novo débito. O CA exige repetir a chave; falta dizer que a reserva é a anterior.
+- **M5 — melhoria, média** (TC-04) — `frontend/src/ReservationScreen.test.tsx:146-176`: duas implementações que reservam em dobro passam nos 28 testes. Apagar todas as chaves quando outra quantidade é confirmada (4 perdido, 2 confirmado, 4 → três 201), porque o teste só intercala uma recusa. Gravar a chave só depois da falha (recarregar durante o envio → dois 201), porque o teste só recarrega depois do aviso. MAN-03 também não cobre essas sequências. Em DOM simulado, deixar de descartar a chave em `KEY_REUSED`, trocar por `localStorage` ou retirar o `console.error` também passa.
+- M2 continua aberto e foi reproduzido.
+
+V1, R2, M1 e M3 estão corrigidos. Sem débito repetido: 5 perdido, 999 recusado e 5; 4 perdido, 2 confirmado e 4; duas pendências, recarga e reenvio das duas; recarga durante o envio; `5` e `005`; voltar no histórico; corpo interrompido depois do cabeçalho; pedido que só chega à API depois do reenvio e de outra reserva de 5. Dois envios programáticos no mesmo instante geraram duas requisições com a mesma chave e um só débito.
+
+Verificações, em cópia temporária do mesmo código, com Node 26.15.0 e Java 21.0.12:
+
+- `npm ci`, `npm run lint`, `npm run typecheck` e `npm run build` sem erros; `npm test` com 28 testes, zero falhas, em DOM simulado. `mvn verify`: `BUILD SUCCESS`, 51 testes, zero falhas. `check_traceability.py`, na raiz: 0 erros, 0 avisos.
+- Quinze implementações incorretas em DOM simulado: dez reprovadas, entre elas as três citadas em “Correção”, e cinco não detectadas (M5).
+- Navegador real: Edge 159 sem janela, build em `vite preview`, API real e um intermediário local que perdia, atrasava ou alterava respostas. O prazo venceu em 10,1 s.
+- MAN-02 — PASSOU · repetido por teclado em 360 × 640 e 1280 × 800, nos seis estados, sem rolagem lateral, com contorno de 3 px e foco mantido.
+
+Não verificado: MAN-01 e MAN-03 com os números exatos do roteiro, `npm run dev`, o comando de duplicar aba do navegador, a restauração de aba fechada, leitor de tela, outros navegadores, aparelho físico e outras versões do Node.
+
+### Segunda correção — 2026-12-23
+
+D2, D3, V3, V4, R3, M4 e M5 foram tratados. O limite do CA-04 (V3) foi escolhido por quem corrigiu, a partir do ADR 0001, e cabe ao dono do produto confirmá-lo. M2 continua aberto.
+
+Mesmo ambiente. Em `example/frontend/`, `npm ci`, `npm run lint`, `npm run typecheck` e `npm run build` sem erros; `npm test` com 34 testes, zero falhas. Na raiz, `mvn -f example/pom.xml -B -ntp verify`: `BUILD SUCCESS`, 51 testes, zero falhas.
+
+- TC-01 (2 testes), TC-02 (4), TC-03 (11), TC-04 (16) e TC-05 (1) — PASSOU, em DOM simulado. Os casos de armazenamento negado, valores fora do contrato e status perdido falharam antes da correção. Seis implementações incorretas, em cópias do código, foram reprovadas, entre elas as duas de M5 que reservavam em dobro.
+- MAN-01 — PASSOU · Edge 159 sem janela, build em `vite preview` e API real: 201, 409, 201 com resposta perdida, 200, 409 e 201. Sem resposta, aviso em 10,4 s; com a API parada, aviso de incerteza.
+- MAN-02 — PASSOU · seis estados em 360 × 640 e 1280 × 800, por teclado, com o texto mais longo, o de reserva já existente. Respostas simuladas na rede nos estados depois do envio.
+- MAN-03 — PASSOU · as duas partes fecharam o saldo exato, sem débito repetido. A cota foi enchida de verdade; o acesso negado foi simulado na página com `SecurityError`.
+
+Esta correção foi verificada por quem a fez. Não verificado: bloqueio de armazenamento pelas configurações do navegador, leitor de tela, outros navegadores, aparelho físico e outras versões do Node.

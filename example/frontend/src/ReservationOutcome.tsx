@@ -24,8 +24,9 @@ export function ReservationOutcome({ state }: ReservationOutcomeProps) {
         {state.status === 'sending' && <p>Enviando a reserva...</p>}
         {state.status === 'confirmed' && (
           <p className="outcome confirmed">
-            Reserva confirmada: {formatUnits(state.reservation.quantity)} de {state.reservation.sku}. Código:{' '}
-            {state.reservation.id}
+            {state.alreadyExisted ? 'Esta reserva já estava confirmada' : 'Reserva confirmada'}:{' '}
+            {formatUnits(state.reservation.quantity)} de {state.reservation.sku}. Código: {state.reservation.id}
+            {state.alreadyExisted && '. Nada foi reservado de novo; para reservar mais, envie outra vez.'}
           </p>
         )}
       </div>
@@ -36,8 +37,8 @@ export function ReservationOutcome({ state }: ReservationOutcomeProps) {
       )}
       {state.status === 'unknown' && (
         <p role="alert" className="outcome unknown">
-          Não foi possível saber se a reserva de {formatUnits(state.quantity)} foi feita. Envie de novo a mesma
-          quantidade nesta aba: a reserva não será duplicada.
+          Não foi possível saber se a reserva de {formatUnits(state.quantity)} foi feita. Para não reservar em
+          dobro, envie de novo a mesma quantidade nesta aba, sem fechar nem recarregar a página.
         </p>
       )}
     </>
