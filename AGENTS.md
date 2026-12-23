@@ -13,7 +13,7 @@ Este arquivo é o ponto de entrada. Use o perfil para fatos locais, rules para r
 
 Para trabalho orientado por especificação, leia [spec-driven-development.md](.agents/rules/spec-driven-development.md). Os artefatos ficam em `tasks/prd-<slug>/`; não carregue outras funcionalidades sem necessidade.
 
-Escolha o caminho pelo contrato SDD: correção direta, caminho leve com um único `spec.md` ou caminho completo. Use o completo quando a mudança quebra contrato público, altera dados persistidos, concorrência ou segurança, envolve mais de um módulo ou exige ADR; o contrato define quando uma mudança aditiva de backend e frontend cabe no leve. Se o usuário pedir outro caminho nesses casos, aponte a consequência e aguarde a decisão antes de começar.
+Escolha o caminho pelo contrato SDD: correção direta, caminho leve com um único `spec.md` ou caminho completo. Use o completo quando a mudança quebra contrato público, altera dados persistidos, concorrência ou segurança, envolve mais de um módulo, cria o primeiro frontend ou outro módulo ou exige ADR; o contrato define quando uma mudança aditiva de backend e frontend, ou um piloto local, cabe no leve. Se o usuário pedir outro caminho nesses casos, aponte a consequência e aguarde a decisão antes de começar.
 
 Em uma entrega SDD completa, siga PRD com blueprint da funcionalidade → TechSpec → tarefas → checagem de consistência → implementação → review → QA → reconciliação com o PRD. Se encontrar uma lacuna, atualize a fonte correta, retome o trabalho afetado e revalide.
 
