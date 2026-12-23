@@ -151,7 +151,7 @@ Não verificado: MAN-01 e MAN-03 com os números exatos do roteiro, `npm run dev
 
 ### Segunda correção — 2026-12-23
 
-D2, D3, V3, V4, R3, M4 e M5 foram tratados. O limite do CA-04 (V3) foi escolhido por quem corrigiu, a partir do ADR 0001, e cabe ao dono do produto confirmá-lo. M2 continua aberto.
+D2, D3, V3, V4, R3, M4 e M5 foram tratados. O limite do CA-04 (V3), garantia só enquanto a API não reiniciar, foi proposto por quem corrigiu, a partir do ADR 0001, e aceito pelo usuário em 2026-12-23. M2 continua aberto.
 
 Mesmo ambiente. Em `example/frontend/`, `npm ci`, `npm run lint`, `npm run typecheck` e `npm run build` sem erros; `npm test` com 34 testes, zero falhas. Na raiz, `mvn -f example/pom.xml -B -ntp verify`: `BUILD SUCCESS`, 51 testes, zero falhas.
 
