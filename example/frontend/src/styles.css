@@ -1,0 +1,105 @@
+:root {
+  --text: #1c2430;
+  --surface: #ffffff;
+  --border: #6b7685;
+  --accent: #1f4fbf;
+  --success: #17663a;
+  --error: #a3211b;
+  --warning: #7a4b00;
+  color: var(--text);
+  background: #f3f5f8;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+}
+
+main {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background: var(--surface);
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+button {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+button {
+  margin-top: 0.5rem;
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  cursor: pointer;
+}
+
+button:hover {
+  background: #173d95;
+}
+
+button[aria-disabled='true'] {
+  background: #5a6472;
+  border-color: #5a6472;
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--error);
+}
+
+.outcome {
+  margin: 1rem 0 0;
+  padding: 0.75rem;
+  border-left: 4px solid currentColor;
+}
+
+.confirmed {
+  color: var(--success);
+}
+
+.rejected {
+  color: var(--error);
+}
+
+.unknown {
+  color: var(--warning);
+}

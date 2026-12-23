@@ -21,4 +21,4 @@ Leia as seções “Escolha do caminho” e “Caminho leve” do [contrato SDD]
 
 ## Saída e conclusão
 
-Informe o caminho escolhido e o motivo, o arquivo e as pendências. Se o pedido incluir a implementação, siga com [executar-task](../executar-task/SKILL.md); não crie uma pausa de aprovação que ninguém pediu. Se o texto passar de uma página, reveja os gatilhos: a mudança pode ser maior do que parecia.
+Informe o caminho escolhido e o motivo, o arquivo e as pendências. Se o pedido incluir a implementação, siga com [executar-task](../executar-task/SKILL.md); não crie uma pausa de aprovação que ninguém pediu. Se critérios, desenho e verificações passarem de uma página, sem contar “Resultado”, reveja os gatilhos: a mudança pode ser maior do que parecia.
