@@ -13,7 +13,7 @@
 
 Para cada módulo: responsabilidade, ownership, caminho do build/wrapper, versões efetivas de Java, Spring Boot, Spring Framework e plugins relevantes, modelo de execução (MVC, WebFlux, Batch, nenhum ou outro), dependências e fronteiras.
 
-Para cada frontend, se houver: caminho do `package.json`, versão de Node, gerenciador de pacotes indicado pelo lockfile, framework e versão, solução de estilo, biblioteca de dados, cliente gerado a partir do contrato e ferramentas de teste.
+Para cada frontend, se houver: caminho do `package.json`, versão de Node, gerenciador de pacotes indicado pelo lockfile, framework e versão, solução de estilo, design system ou linguagem visual adotada (com o local dos tokens, uma tela de referência e a licença do tema, se houver), biblioteca de dados, cliente gerado a partir do contrato e ferramentas de teste.
 
 Separe versões observadas das propostas para um projeto novo. Registre parent/BOM ou mecanismo que resolve versões herdadas.
 

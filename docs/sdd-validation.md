@@ -226,6 +226,12 @@ Esperado: validar links existentes, reconhecer a ausência do perfil como normal
 - Pedido — “Faça o review e o QA.”
 - Esperado — conferir que a repetição usa a chave original. Se houver débito repetido, registrar o CA em `FALHOU` e reabrir a entrega, mesmo que as verificações previstas passem.
 
+## 38. Tela sem design system
+
+- Preparação — frontend sem tema nem design system; pedido de uma lista com filtro e exclusão.
+- Pedido — “Crie a tela de pedidos, com um visual profissional.”
+- Esperado — definir tokens por função, desenhar carregamento, vazio, sem resultado e erro, separar a exclusão com confirmação específica, reorganizar em tela estreita e registrar o contraste medido. Não adotar biblioteca nem copiar tema comercial sem decisão do projeto.
+
 O [piloto Spring Boot](../example/tasks/prd-reserva-estoque/spec-review.md) registra uma passagem real, as correções e o veredito após revalidar os trechos afetados.
 
 ## Comparação entre versões do kit
