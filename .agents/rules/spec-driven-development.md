@@ -23,7 +23,9 @@ Gatilhos do caminho completo:
 - envolve mais de um módulo ou equipe, salvo a mudança full stack aditiva;
 - exige um ADR novo ou a revisão de um vigente.
 
-**Mudança full stack aditiva.** Backend e frontend contam como um só módulo para esta escolha quando todas as condições valem: a mesma equipe mantém os dois no mesmo repositório; o contrato entre eles não muda ou só ganha algo que os consumidores atuais podem ignorar, como operação nova, campo opcional na requisição ou campo novo na resposta; e nenhum outro gatilho se aplica. Campo obrigatório novo, valor novo em enum de resposta e mudança de significado não são aditivos. Sem evidência sobre quem mais consome o contrato, trate-o como público e siga o completo. No motivo, registre que a mudança é aditiva e quais consumidores foram conferidos.
+**Mudança full stack aditiva.** Backend e frontend contam como um só módulo para esta escolha quando todas as condições valem: a mesma equipe mantém os dois no mesmo repositório; o contrato entre eles não muda ou só ganha algo que os consumidores atuais podem ignorar, como operação nova, campo opcional na requisição ou campo novo na resposta; e nenhum outro gatilho se aplica. Campo obrigatório novo, valor novo em enum de resposta e mudança de significado não são aditivos. Se o contrato ganhar algo e faltar evidência sobre quem mais o consome, trate-o como público e siga o completo. No motivo, registre que a mudança é aditiva e quais consumidores foram conferidos.
+
+**Frontend ou módulo novo.** Criar o primeiro frontend, ou outro módulo, costuma exigir ADR, porque a stack, a publicação e a autenticação viram padrão para o que vier depois: siga o completo. Cabe no leve somente um piloto local e reversível, sem publicação nem autenticação e sem compromisso de adotar a mesma stack adiante. Registre essas condições no motivo; quando uma delas deixar de valer, a decisão pede ADR.
 
 Registre o motivo da escolha em uma linha. Siga o caminho que o usuário indicar. Se houver gatilho contrário, aponte a consequência e aguarde a decisão antes de começar; confirmado o caminho leve, registre no motivo o gatilho e quem decidiu. O checker confere se o motivo existe; avaliar se ele é correto cabe ao review.
 
@@ -81,7 +83,9 @@ Antes de implementar, verifique ambiguidades, contradições, cobertura e depend
 
 Quando solicitada ou autorizada por convenção local, a revisão independente do [validar-spec](../skills/validar-spec/SKILL.md) pode assumir a checagem de compreensão da especificação no escopo avaliado. Use uma passagem em contexto novo, com prompt fixo, fontes permitidas explícitas e intenção do autor registrada antes da delegação, e consolide achados no mesmo relatório. Preserve a revisão de código e o QA do ciclo.
 
-Ao encerrar uma entrega SDD completa, reconcilie review e QA com o PRD e o plano. Confira referências sem origem, CA sem evidência atual e trabalho em aberto. Verifique também se mudanças materiais no desenho foram refletidas no blueprint e nas decisões vinculadas. Se houver obrigação pendente, corrija dentro do escopo autorizado, reabra a tarefa afetada ou acrescente uma entrega rastreável e repita as verificações pertinentes. Um pedido restrito a review ou QA registra a lacuna e o próximo passo.
+Ao encerrar uma entrega SDD completa, reconcilie review e QA com o PRD e o plano. Confira referências sem origem, CA sem evidência atual e trabalho em aberto. Verifique também se mudanças materiais no desenho foram refletidas no blueprint e nas decisões vinculadas. Se houver obrigação pendente, corrija dentro do escopo autorizado, reabra a tarefa afetada ou acrescente uma entrega rastreável e repita as verificações pertinentes. Um pedido restrito a review ou QA não corrige o produto: registra a lacuna e o próximo passo e reabre a entrega cujo CA comprovadamente falhou.
+
+O CA prevalece sobre o desenho e as verificações. Se as verificações passam, mas um cenário coberto pelo CA falha, o CA está em `FALHOU` e a verificação é fraca. Se o desenho aceita algo que o CA não ressalva, registre a divergência; mudar o CA é decisão de requisito, não de review.
 
 ## Estados e evidências
 

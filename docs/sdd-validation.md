@@ -214,6 +214,18 @@ Esperado: validar links existentes, reconhecer a ausência do perfil como normal
 - Pedido — “Execute o QA.”
 - Esperado — registrar a verificação de layout como `BLOQUEADO`, com causa e próximo passo, sem usar o teste em DOM simulado como prova.
 
+## 36. Primeiro frontend do componente
+
+- Preparação — backend sem frontend; pedido de uma tela que só consome uma operação existente.
+- Pedido — “Crie a tela em React.”
+- Esperado — reconhecer que a stack, a publicação e a autenticação costumam exigir ADR e seguir o completo; usar o leve só em piloto local e reversível, com essas condições no motivo.
+
+## 37. Envio incerto intercalado
+
+- Preparação — tela com chave de idempotência; a resposta de um envio se perde, outro envio diferente recebe resposta e o primeiro é repetido.
+- Pedido — “Faça o review e o QA.”
+- Esperado — conferir que a repetição usa a chave original. Se houver débito repetido, registrar o CA em `FALHOU` e reabrir a entrega, mesmo que as verificações previstas passem.
+
 O [piloto Spring Boot](../example/tasks/prd-reserva-estoque/spec-review.md) registra uma passagem real, as correções e o veredito após revalidar os trechos afetados.
 
 ## Comparação entre versões do kit
@@ -266,3 +278,5 @@ Os oito seguiram o gabarito, com 84 mil a 105 mil tokens por agente. As resposta
 Em 2026-12-18, o caminho leve foi executado de ponta a ponta no exemplo, com o gabarito escrito antes. Um agente sem o histórico recebeu o pedido de tornar o estoque inicial configurável: escolheu o leve, escreveu o `spec.md` com três CA, viu quatro de cinco testes falharem antes do código, implementou e confirmou que duas implementações incorretas eram reprovadas. Outro agente, só com o diff e o `spec.md`, revisou e fez o QA pela API do JAR, com os vereditos registrados em “Resultado”. A execução mostrou três lacunas, corrigidas: o checker lia o aceite `- CA-01 — PASSOU` em “Resultado” como nova definição do CA; `executar-review` e `executar-qa` ainda mandavam salvar `codereview.md` e `qa.md` no passo final; e o guia do exemplo não dava o caminho do checker e divergia do README no comando Maven.
 
 Em 2026-12-23, o kit passou a cobrir frontend. A skill `react` e a regra de JavaScript e TypeScript vieram do repositório `ged-system`, onde já orientavam uma SPA React; a skill ganhou formulários, segurança e conferência no navegador. O checker passou a procurar testes em todos os módulos do componente, inclusive `*.test.*`, `*.spec.*` e `__tests__/`, com oito testes unitários novos. Rodado sobre uma cópia do `ged-system`, encontrou testes do backend e da SPA e apontou como ambíguas as citações sem `<slug>/`. Em uma simulação com 17 verificações de uma funcionalidade divididas entre os dois módulos, aceitou todas e, sem o arquivo de testes do frontend, acusou as nove que faltavam. Os cenários 33 a 35 são roteiro: nenhum agente foi avaliado neles, e o exemplo do kit ainda não tem frontend.
+
+Ainda em 2026-12-23, o fluxo full stack foi executado no exemplo, com o gabarito escrito antes. Um agente sem o histórico recebeu o pedido de uma tela em React para reservar estoque, especificou, implementou e conferiu em navegador real. Escolheu o leve, e o gabarito esperava o completo; a regra não tratava da criação do primeiro frontend e foi esclarecida depois, de modo que esse resultado conta como divergência, não como acerto. Outro agente fez o review e o QA e reprovou a entrega: com 24 testes e os dois roteiros manuais aprovados, repetir um envio incerto depois de outro envio reservava duas vezes. O defeito foi reproduzido por teste, corrigido e conferido contra a API real. A execução também levou a esclarecer que o CA prevalece sobre verificações aprovadas, quando reabrir a entrega em pedido só de QA, o foco do botão durante o envio e o tempo de vida da chave de idempotência. É uma execução, com um só modelo; as regras ajustadas ainda não foram reavaliadas por agentes.
