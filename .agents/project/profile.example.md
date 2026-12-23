@@ -13,6 +13,8 @@
 
 Para cada módulo: responsabilidade, ownership, caminho do build/wrapper, versões efetivas de Java, Spring Boot, Spring Framework e plugins relevantes, modelo de execução (MVC, WebFlux, Batch, nenhum ou outro), dependências e fronteiras.
 
+Para cada frontend, se houver: caminho do `package.json`, versão de Node, gerenciador de pacotes indicado pelo lockfile, framework e versão, solução de estilo, biblioteca de dados, cliente gerado a partir do contrato e ferramentas de teste.
+
 Separe versões observadas das propostas para um projeto novo. Registre parent/BOM ou mecanismo que resolve versões herdadas.
 
 ## Arquitetura e contratos
@@ -26,10 +28,11 @@ Separe versões observadas das propostas para um projeto novo. Registre parent/B
 
 Para cada comando, registre diretório, wrapper, perfis e pré-requisitos:
 
-- Testes e checks exigidos:
+- Testes e checks exigidos (no frontend, lint, typecheck, testes e build):
 - Build:
 - Execução local, portas por perfil e configuração externa (nomes, nunca valores secretos):
 - Infraestrutura necessária, isolamento e como encerrar somente recursos próprios:
+- Conferência de interface — larguras suportadas, navegador e como subir frontend e backend juntos:
 - Limitações conhecidas:
 
 ## Convenções SDD

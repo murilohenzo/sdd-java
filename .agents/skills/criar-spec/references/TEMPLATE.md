@@ -28,4 +28,4 @@
 
 ## Resultado
 
-[Ao concluir: comando, diretório e revisão. Depois, uma linha por verificação, como `- TC-01 — PASSOU · Classe#método`. Registre também o bloqueio e o próximo passo, se houver, e o veredito do review e do QA quando solicitados.]
+[Ao concluir: comando, diretório e revisão. Depois, uma linha por verificação, como `- TC-01 — PASSOU · Classe#método` ou, no frontend, `- TC-02 — PASSOU · arquivo › título`. Registre também o bloqueio e o próximo passo, se houver, e o veredito do review e do QA quando solicitados.]

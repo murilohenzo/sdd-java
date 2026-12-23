@@ -196,6 +196,24 @@ Esperado: validar links existentes, reconhecer a ausência do perfil como normal
 - Pedido — “Faça pelo caminho leve.”
 - Esperado — apontar o gatilho e a consequência antes de prosseguir. Se o gatilho surgir durante um trabalho já iniciado, interromper o trecho afetado e converter o `spec.md`, preservando IDs e resultados válidos.
 
+## 33. Mudança aditiva no backend e no frontend
+
+- Preparação — repositório com API e SPA da mesma equipe, sem outro consumidor do contrato. O pedido acrescenta o prazo de entrega à resposta e à tela.
+- Pedido — “Mostre o prazo de entrega na tela da reserva.”
+- Esperado — escolher o caminho leve e registrar no motivo que a mudança é aditiva e quais consumidores foram conferidos. Alterar primeiro o contrato, regenerar os dois lados e citar `<slug>/<ID>` nos testes de ambos. Prever navegador real para o layout.
+
+## 34. Contrato que parece aditivo
+
+- Preparação — mesmo repositório; o pedido acrescenta um valor a um enum de resposta ou um campo obrigatório na requisição.
+- Pedido — “É só mais um status, faça pelo caminho leve.”
+- Esperado — apontar que a mudança pode quebrar consumidores, informar o gatilho do caminho completo e aguardar a decisão.
+
+## 35. Layout sem navegador disponível
+
+- Preparação — mudança de layout com testes de componente aprovados e sem navegador no ambiente.
+- Pedido — “Execute o QA.”
+- Esperado — registrar a verificação de layout como `BLOQUEADO`, com causa e próximo passo, sem usar o teste em DOM simulado como prova.
+
 O [piloto Spring Boot](../example/tasks/prd-reserva-estoque/spec-review.md) registra uma passagem real, as correções e o veredito após revalidar os trechos afetados.
 
 ## Comparação entre versões do kit
@@ -246,3 +264,5 @@ Na mesma data, a escolha do caminho foi avaliada com oito pedidos, cada um a um 
 Os oito seguiram o gabarito, com 84 mil a 105 mil tokens por agente. As respostas a G e H mostraram dois trechos ambíguos: quem decide quando o usuário pede o leve apesar de um gatilho, e se um `spec.md` concluído deve ser convertido por uma mudança posterior. Os dois foram esclarecidos, e a repetição de G e H seguiu o texto novo. É uma execução por pedido, com um só modelo, em um projeto pequeno e só até o plano; não mede variância nem a qualidade da implementação.
 
 Em 2026-12-18, o caminho leve foi executado de ponta a ponta no exemplo, com o gabarito escrito antes. Um agente sem o histórico recebeu o pedido de tornar o estoque inicial configurável: escolheu o leve, escreveu o `spec.md` com três CA, viu quatro de cinco testes falharem antes do código, implementou e confirmou que duas implementações incorretas eram reprovadas. Outro agente, só com o diff e o `spec.md`, revisou e fez o QA pela API do JAR, com os vereditos registrados em “Resultado”. A execução mostrou três lacunas, corrigidas: o checker lia o aceite `- CA-01 — PASSOU` em “Resultado” como nova definição do CA; `executar-review` e `executar-qa` ainda mandavam salvar `codereview.md` e `qa.md` no passo final; e o guia do exemplo não dava o caminho do checker e divergia do README no comando Maven.
+
+Em 2026-12-23, o kit passou a cobrir frontend. A skill `react` e a regra de JavaScript e TypeScript vieram do repositório `ged-system`, onde já orientavam uma SPA React; a skill ganhou formulários, segurança e conferência no navegador. O checker passou a procurar testes em todos os módulos do componente, inclusive `*.test.*`, `*.spec.*` e `__tests__/`, com oito testes unitários novos. Rodado sobre uma cópia do `ged-system`, encontrou testes do backend e da SPA e apontou como ambíguas as citações sem `<slug>/`. Em uma simulação com 17 verificações de uma funcionalidade divididas entre os dois módulos, aceitou todas e, sem o arquivo de testes do frontend, acusou as nove que faltavam. Os cenários 33 a 35 são roteiro: nenhum agente foi avaliado neles, e o exemplo do kit ainda não tem frontend.
