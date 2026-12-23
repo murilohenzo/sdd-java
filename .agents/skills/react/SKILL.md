@@ -74,7 +74,8 @@ Consulte os [exemplos de acesso ao backend](references/examples/backend.md).
 - A validação no cliente antecipa o erro, mas não substitui a do servidor. Trate a resposta de erro do contrato: mostre a mensagem no campo quando ela o identificar, ou no formulário quando não.
 - Impeça envio duplicado enquanto a requisição estiver em andamento e preserve o que foi digitado quando ela falhar.
 - Desabilitar o botão que tem o foco pode tirar o foco do teclado. Durante o envio, use `aria-disabled` com bloqueio no handler ou devolva o foco ao terminar.
-- Se a operação aceitar chave de idempotência, reutilize a mesma chave ao repetir o mesmo envio e gere outra quando os dados mudarem. Guarde a chave de cada envio sem resposta conhecida até a resposta definitiva: um envio diferente no meio ou recarregar a página não pode descartá-la. Teste a sequência A incerto, B respondido, A de novo.
+- Se a operação aceitar chave de idempotência, reutilize a mesma chave ao repetir o mesmo envio e gere outra quando os dados mudarem. Guarde a chave de cada envio sem resposta conhecida até a resposta definitiva: um envio diferente no meio ou recarregar a página não pode descartá-la. Teste a sequência A incerto, B respondido (recusado e confirmado), A de novo.
+- `localStorage` e `sessionStorage` podem lançar erro por bloqueio ou cota. Trate a falha e teste a tela sem eles; ela não pode travar.
 - A mensagem de erro só promete o que o código garante.
 
 ## Segurança
