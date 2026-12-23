@@ -37,6 +37,17 @@ Invoke-WebRequest @reservation | Select-Object StatusCode, Content
 
 A primeira chamada retorna `201`. A segunda retorna `200` com o mesmo identificador e deixa quatro unidades disponíveis. Reutilizar a chave com outra quantidade retorna `409 KEY_REUSED`. Use `Ctrl+C` no terminal da aplicação para encerrar. [Contrato HTTP](tasks/prd-reserva-estoque/techspec.md#contrato)
 
+## Abra a tela de reserva
+
+Com a API em execução e Node 24.15 ou 26 (outras versões aceitas estão no [package.json](frontend/package.json)), em `example/frontend/`:
+
+```text
+npm ci
+npm run dev
+```
+
+Abra `http://127.0.0.1:5173`, informe a quantidade e envie. O servidor do Vite encaminha `/reservations` para `http://127.0.0.1:8080`; se a API estiver em outro endereço, defina `API_URL` antes do comando. [Spec](tasks/prd-tela-reserva/spec.md)
+
 ## Percorra o SDD
 
 1. **PRD e arquitetura.** Leia os requisitos e o aceite. Veja por que o piloto usa estado em memória e qual compromisso essa escolha impõe aos consumidores. [PRD](tasks/prd-reserva-estoque/prd.md) · [Blueprint e trade-offs](tasks/prd-reserva-estoque/blueprint.md) · [ADR 0001](docs/architecture/adr/0001-consistencia-em-memoria.md)
